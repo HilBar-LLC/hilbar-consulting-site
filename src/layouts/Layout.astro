@@ -1,119 +1,77 @@
 ---
-// src/layouts/Layout.astro
+import '@fontsource-variable/archivo/wdth.css';
+import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '../styles/global.css';
 import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { EMAIL, SITE } from '../data/site';
 
-export interface Props {
+interface Props {
   title: string;
-  description?: string;
+  description: string;
+  waterline?: number;
+  index?: boolean;
+  schema?: Record<string, unknown>;
 }
 
-const { title, description = "HilBar Consulting helps businesses scale smarter through AI-powered strategy, automation, and system design." } = Astro.props;
+const { title, description, waterline, index = true, schema } = Astro.props;
+// GitHub Pages serves each page with a trailing slash.
+const url = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE).href;
+const image = `${SITE}/og.jpg`;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${SITE}/#organization`,
+  name: 'HilBar Consulting',
+  legalName: 'HilBar LLC',
+  url: SITE,
+  logo: `${SITE}/hilbar_logo_nobg.png`,
+  image,
+  description: 'AI consulting, full stack software development, and HR and leadership transformation.',
+  email: EMAIL,
+  foundingDate: '2023',
+  areaServed: 'Worldwide',
+  sameAs: ['https://www.linkedin.com/company/hilbar-consulting', 'https://github.com/HilBar-LLC'],
+  knowsAbout: ['AI strategy', 'Machine learning', 'Full stack software development', 'HR technology', 'Change management', 'Executive coaching'],
+};
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!doctype html>
+<html lang="en" class="no-gl" id="top">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <meta name="author" content="HilBar LLC" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-
-    <!-- Performance Optimizations -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <link rel="dns-prefetch" href="https://formspree.io">
-
-    <!-- Favicons -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- AOS CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
-    
-    <style>
-      /* Custom gradient backgrounds */
-      .gradient-mesh {
-        background: linear-gradient(-45deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
-        background-size: 400% 400%;
-        animation: gradientShift 15s ease infinite;
-      }
-      
-      @keyframes gradientShift {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-      }
-      
-      /* Glass morphism */
-      .glass {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-      }
-      
-      .glass-dark {
-        background: rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(0, 0, 0, 0.2);
-      }
-      
-      /* Smooth transitions */
-      * {
-        transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-      }
-
-      /* Animation keyframes */
-      @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-20px); }
-      }
-      
-      @keyframes glow {
-        0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
-        100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
-      }
-      
-      .animate-float {
-        animation: float 6s ease-in-out infinite;
-      }
-      
-      .animate-glow {
-        animation: glow 2s ease-in-out infinite alternate;
-      }
-    </style>
+    <meta name="description" content={description} />
+    {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#dbe6ea" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HilBar Consulting" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An iceberg shaped like the HilBar logo, with the words: AI is the tip. We build the rest." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={json(organization)} />
+    {schema && <script is:inline type="application/ld+json" set:html={json(schema)} />}
   </head>
-  
-  <body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-slate-800 dark:text-slate-100 font-sans antialiased">
-    <slot />
+  <body style={waterline === undefined ? undefined : `--wl: ${waterline}`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas class="scene" data-berg aria-hidden="true"></canvas>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
     <Footer />
-    
-    <!-- Scripts -->
-    <script>
-      // Load AOS dynamically to avoid module conflicts
-      (function() {
-        // Create script element
-        const script = document.createElement('script');
-        script.src = 'https://unpkg.com/aos@2.3.1/dist/aos.js';
-        script.onload = function() {
-          // Initialize AOS after it loads
-          if (window.AOS) {
-            window.AOS.init({ 
-              duration: 900, 
-              once: true, 
-              offset: 100,
-              easing: 'ease-out-cubic'
-            });
-          }
-        };
-        document.head.appendChild(script);
-      })();
-    </script>
+    <script src="../scripts/berg.ts"></script>
   </body>
 </html>

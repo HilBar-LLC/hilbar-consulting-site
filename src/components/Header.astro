@@ -1,0 +1,50 @@
+---
+import LogoMark from './LogoMark.astro';
+import { NAV } from '../data/site';
+
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const current = (href: string) => (href === path ? 'page' : undefined);
+---
+
+<header class="header at-top" data-header>
+  <a class="brand" href="/" aria-label="HilBar home"><LogoMark /><span>HILBAR</span></a>
+  <nav aria-label="Main">
+    <ul>
+      {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="button" href="/contact" aria-current={current('/contact')}>Contact us</a>
+  <button class="plain menu-open" type="button" aria-haspopup="dialog" data-menu-open>Menu</button>
+</header>
+
+<dialog class="menu" aria-label="Menu" data-menu>
+  <button class="plain menu-close" type="button" data-menu-close>Close</button>
+  <nav aria-label="Mobile">
+    <ul>
+      {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="button" href="/contact">Contact us</a>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  document.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.close();
+  });
+
+  let last = window.scrollY;
+  function update() {
+    const y = window.scrollY;
+    header.classList.toggle('at-top', y < 24);
+    if (Math.abs(y - last) < 6) return;
+    header.classList.toggle('is-hidden', y > last && y > 120);
+    last = y;
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>
