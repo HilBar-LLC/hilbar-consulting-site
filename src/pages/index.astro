@@ -1,197 +1,199 @@
 ---
-// src/pages/index.astro
-import Layout from "../layouts/Layout.astro";
-import Navigation from "../components/Navigation.astro";
-import Hero from "../components/Hero.astro";
-import AISolutions from "../components/AISolutions.astro";
-import SoftwareSolutions from "../components/SoftwareSolutions.astro";
-import WhyHilbar from "../components/WhyHilbar.astro";
-import SuccessMetrics from "../components/SuccessMetrics.astro";
-import FinalCTA from "../components/FinalCTA.astro";
+import Layout from '../layouts/Layout.astro';
+
+const cam = (...stops: object[]) => JSON.stringify(stops);
+
+const layers = [
+  { y: 1.1, name: 'The demo', text: 'A model answers a question.', above: true },
+  { y: -1.6, name: 'Strategy', text: 'Which problems to solve, and in what order.' },
+  { y: -3.2, name: 'Data and integrations', text: 'The systems you already run, connected.' },
+  { y: -4.8, name: 'Software', text: 'The apps your people open every day.' },
+  { y: -6.4, name: 'Governance', text: 'Who can use what, and who checks the output.' },
+  { y: -8, name: 'People', text: 'Coaching, training, and new ways to work.' },
+];
+
+// Where each label sits on the still image, for browsers without WebGL.
+const fallback = (y: number) => `${((0.5 - (y + 3.5) / 13.2) * 100).toFixed(1)}%`;
 ---
 
 <Layout
-  title="AI Consulting & Full Stack Software Development | HilBar Consulting"
-  description="Strategic consulting for businesses ready to transform through AI implementation, full stack software development, and HR strategy optimization. Expert guidance for companies seeking competitive advantage through intelligent technology solutions."
+  title="AI Consulting and Custom Software | HilBar"
+  description="HilBar is an AI consulting and software firm. We help you pick the right projects, build the software, and train your people to use it. Remote-first."
 >
-  <Navigation />
-
-  <!-- Structured Data for SEO & AIO -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ConsultingCompany",
-      "name": "HilBar Consulting",
-      "description": "AI consulting firm specializing in full stack software development, HR transformation, and enterprise AI strategy",
-      "url": "https://hilbar.llc",
-      "logo": "https://hilbar.llc/hilbar_logo_nobg.png",
-      "sameAs": ["https://www.linkedin.com/company/hilbar-consulting"],
-      "serviceArea": "Global",
-      "foundingDate": "2023",
-      "expertise": [
-        "AI Consulting",
-        "Full Stack Software Development",
-        "HR Transformation",
-        "Machine Learning Implementation",
-        "Digital Transformation",
-        "Organizational Strategy"
-      ],
-      "knowsAbout": [
-        "Artificial Intelligence",
-        "Software Engineering",
-        "Human Resources Technology",
-        "Business Process Automation",
-        "Predictive Analytics",
-        "Change Management"
-      ],
-      "areaServed": {
-        "@type": "Place",
-        "name": "Worldwide"
-      },
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "Business Inquiries",
-        "email": "info@hilbar.llc",
-        "availableLanguage": "English"
-      }
-    }
-  </script>
-
-  <!-- FAQ Structured Data for AIO -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What software development services does HilBar provide?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "HilBar provides full stack software development including custom web and mobile applications, cloud-native architecture on AWS/Azure/GCP, API design and integration, DevOps implementation, and database optimization. We build scalable solutions from rapid prototypes to enterprise platforms."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What AI consulting services does HilBar provide?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "HilBar provides AI strategy development, machine learning implementation, HR transformation through AI, predictive analytics, and organizational change management for AI adoption. We combine technical excellence with business understanding."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How does AI transform HR operations?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "AI transforms HR through intelligent talent acquisition, predictive employee retention models, automated performance analytics, personalized learning recommendations, and data-driven compensation optimization."
-          }
-        }
-      ]
-    }
-  </script>
-
-  <!-- Page Components -->
-  <div id="hero-section">
-    <Hero />
-  </div>
-  <div id="ai-solutions-section">
-    <AISolutions />
-  </div>
-  <div id="why-hilbar-section">
-    <WhyHilbar />
-  </div>
-  <div id="success-metrics-section">
-    <SuccessMetrics />
-  </div>
-  <div id="software-solutions-section">
-    <SoftwareSolutions />
-  </div>
-  <div id="final-cta-section">
-    <FinalCTA />
-  </div>
-
-  <!-- Dynamic Section Navigator -->
-  <div id="section-navigator" class="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50">
-    <button id="next-section-btn" class="group w-10 h-10 md:w-14 md:h-14 bg-gradient-to-r from-pink-600 to-red-600 hover:from-pink-500 hover:to-red-500 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 flex items-center justify-center">
-      <svg class="w-4 h-4 md:w-6 md:h-6 text-white transition-transform duration-300 group-hover:translate-y-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-      </svg>
-    </button>
-    
-    <!-- Progress Indicator - Hidden on mobile -->
-    <div class="hidden md:block absolute -left-2 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-slate-200 dark:bg-slate-700 rounded-full">
-      <div id="progress-bar" class="w-full bg-gradient-to-b from-pink-600 to-red-600 rounded-full transition-all duration-500" style="height: 0%"></div>
+  <section
+    class="hero"
+    data-cam={cam(
+      { at: 0, waterline: true, h: 6.2, x: 0.74, eye: 0.3, line: 0.16, mobile: { h: 9.2, x: 0.54, dim: 0.6, line: -3 }, list: { x: 0.7 }, short: { h: 6.6, x: 0.8 } },
+      { at: 0.7, track: true, h: 6.2, x: 0.74, mobile: { h: 9.2, x: 0.54, dim: 0.6, line: -3 }, list: { x: 0.7 }, short: { h: 6.6, x: 0.8 } },
+    )}
+  >
+    <h1 class="hero-title">
+      <span class="over">AI is <br />the tip.</span>
+      <span class="under">We build <br />the rest.</span>
+    </h1>
+    <div class="hero-body">
+      <p>
+        HilBar is an AI consulting and software firm. We help you pick the right projects, build the
+        software, and train your people to use it.
+      </p>
+      <div class="actions">
+        <a class="button" href="/contact/">Talk to us</a>
+        <a href="#results">See how we cut manual order time by 75%</a>
+      </div>
     </div>
-  </div>
-</Layout>
+  </section>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const sections = [
-      'hero-section',
-      'ai-solutions-section',
-      'why-hilbar-section',
-      'success-metrics-section',
-      'software-solutions-section',
-      'final-cta-section'
-    ];
-    
-    const nextBtn = document.getElementById('next-section-btn');
-    const progressBar = document.getElementById('progress-bar');
-    const navigator = document.getElementById('section-navigator');
-    
-    let currentSection = 0;
-    
-    // Update progress bar based on scroll
-    function updateProgress() {
-      const scrollTop = window.pageYOffset;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollPercent = (scrollTop / docHeight) * 100;
-      progressBar.style.height = `${Math.min(scrollPercent, 100)}%`;
-      
-      // Update current section based on scroll position
-      sections.forEach((sectionId, index) => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
-            currentSection = index;
-          }
-        }
-      });
-    }
-    
-    // Navigate to next section
-    function goToNextSection() {
-      const nextIndex = (currentSection + 1) % sections.length;
-      const nextSectionElement = document.getElementById(sections[nextIndex]);
-      
-      if (nextSectionElement) {
-        nextSectionElement.scrollIntoView({ 
-          behavior: 'smooth',
-          block: 'start'
-        });
-        currentSection = nextIndex;
-      }
-    }
-    
-    // Hide navigator when at bottom
-    function checkVisibility() {
-      const isAtBottom = window.innerHeight + window.pageYOffset >= document.body.offsetHeight - 100;
-      navigator.style.opacity = isAtBottom ? '0' : '1';
-      navigator.style.pointerEvents = isAtBottom ? 'none' : 'auto';
-    }
-    
-    // Event listeners
-    nextBtn.addEventListener('click', goToNextSection);
-    window.addEventListener('scroll', () => {
-      updateProgress();
-      checkVisibility();
-    });
-    
-    // Initial setup
-    updateProgress();
-    checkVisibility();
-  });
-</script>
+  <section
+    class="stage"
+    id="below"
+    data-stage
+    data-cam={cam(
+      { at: 0.3, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, list: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.4 } },
+      { at: 0.6, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, list: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.4 } },
+    )}
+  >
+    <div class="stage-view">
+      <div class="stage-copy">
+        <h2>The demo is the part you see.</h2>
+        <p>
+          A model that answers one question well is easy to show. Making it useful to your business
+          takes five more kinds of work. Our engineers and our chief HR officer cover them as one team.
+        </p>
+      </div>
+      <ul class="layers" role="list">
+        {layers.map(({ y, name, text, above }, i) => (
+          <li class:list={{ above }} data-anchor={y} style={`--i: ${i}; --fallback: ${fallback(y)}`}>
+            <strong>{name}</strong>{text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section
+    class="chapter wide brief"
+    id="results"
+    data-cam={cam({ at: 'mid', y: -3.3, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.4, h: 9, dim: 0.72 } })}
+  >
+    <div class="result">
+      <p class="figure-number">75%</p>
+      <div>
+        <h2>Less time spent processing orders by hand.</h2>
+        <p class="lead">
+          A promotional products company processed its orders manually. We built automation that
+          recognizes products in images, pulls SKUs out of documents, and processes art files.
+        </p>
+      </div>
+    </div>
+    <div class="bars" role="img" aria-label="Manual processing time after automation is one quarter of the time before.">
+      <div class="bar"><span>Before</span><i></i></div>
+      <div class="bar after"><span>After</span><i></i></div>
+    </div>
+  </section>
+
+  <section
+    class="chapter wide brief"
+    id="assistant"
+    data-cam={cam({ at: 'mid', y: -3.45, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.5, h: 9, dim: 0.72 } })}
+  >
+    <div class="result">
+      <p class="figure-number loose">24/7</p>
+      <div>
+        <h2>An AI assistant for distributors.</h2>
+        <p class="lead">
+          We built it for the same company. Its distributors ask a question and get the answer right
+          away, with no email to wait for. They can use it in its own portal, from their account, or
+          inside the AI chat apps they already have.
+        </p>
+      </div>
+    </div>
+    <ul class="steps facts" role="list">
+      <li>
+        <h3>Orders and shipments</h3>
+        <p>Where an order is now, and when it will arrive.</p>
+      </li>
+      <li>
+        <h3>Stock and catalog</h3>
+        <p>What's in stock, and which products fit the search.</p>
+      </li>
+      <li>
+        <h3>Accounts and policies</h3>
+        <p>What they've spent, how the portal works, and what the policies say.</p>
+      </li>
+    </ul>
+    <p class="lead">We also built a similar assistant for the company's employees. It answers from trusted company data.</p>
+  </section>
+
+  <div id="services">
+    <section class="chapter" id="ai-solutions-section" data-cam={cam({ at: 'mid', y: -3.6, h: 5.2, x: 0.8, mobile: { y: -5.6, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-1">
+        <span class="kicker">AI strategy consulting</span>
+        Decide what <br />to build.
+      </h2>
+      <p class="lead">We find the problems worth solving with AI, put them in order, and set the rules for how the results get used.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>A written roadmap with an estimate of the return.</p>
+      </div>
+      <p class="quiet">Also: machine learning, change management, and AI governance.</p>
+    </section>
+
+    <section class="chapter right" id="software-solutions-section" data-cam={cam({ at: 'mid', y: -5.3, h: 5.2, x: 0.2, mobile: { y: -6.6, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-2">
+        <span class="kicker">Custom software development</span>
+        Build the <br />software.
+      </h2>
+      <p class="lead">We write the web and mobile apps, the APIs, the databases, and the cloud setup. Our founding team has more than 10 years of experience in software engineering, data science, and machine learning.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>Software that fits the way you work, connected to the systems you already have.</p>
+      </div>
+      <p class="quiet">We work in React, Next.js, TypeScript, Node.js, Python, and Go, on AWS, Google Cloud, or Azure.</p>
+    </section>
+
+    <section class="chapter" id="hr-solutions-section" data-cam={cam({ at: 'mid', y: -7.1, h: 5.2, x: 0.8, mobile: { y: -7.8, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-3">
+        <span class="kicker">HR technology and leadership coaching</span>
+        Get people <br />using it.
+      </h2>
+      <p class="lead">AI changes how people are hired, measured, and led. Our chief HR officer (CHRO) has a background in organizational psychology, talent development, and executive coaching, and leads this part of the work.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>Leaders coached and teams trained while the software is being built.</p>
+      </div>
+      <p class="quiet">HR tools we can build: AI-assisted hiring, retention models, performance analytics, and personal learning paths.</p>
+      <p class="quiet" id="why-hilbar-section"><a href="/about/">More about our team</a></p>
+    </section>
+  </div>
+
+  <section
+    class="chapter wide brief"
+    id="process"
+    data-cam={cam({ at: 'mid', y: -9, h: 7, x: 0.978, mobile: { line: -3 } })}
+  >
+    <h2 class="title press depth-4">How a project runs.</h2>
+    <ol class="steps" role="list">
+      <li>
+        <h3>Assess</h3>
+        <p>We look at how you work today and where AI could help. Then we agree on what to do first.</p>
+      </li>
+      <li>
+        <h3>Build</h3>
+        <p>You get a working proof of concept, typically in <strong>4 to 6 weeks</strong>, measured against numbers we agree on first.</p>
+      </li>
+      <li>
+        <h3>Scale</h3>
+        <p>A full rollout typically takes <strong>12 to 16 weeks</strong>, depending on scope. We train your team to run it.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="closing" id="final-cta-section" data-cam={cam({ at: -0.1, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
+    <h2 class="title">Tell us what you want AI to do.</h2>
+    <p class="lead">
+      We reply within 24 hours. Next is a <span class="keep">45-minute</span> call, then a written
+      proposal with the scope, timeline, and cost.
+    </p>
+    <a class="button" href="/contact/">Talk to us</a>
+  </section>
+</Layout>

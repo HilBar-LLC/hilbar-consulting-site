@@ -1,742 +1,225 @@
 ---
-// src/pages/contact.astro
-import Layout from "../layouts/Layout.astro";
-import Navigation from "../components/Navigation.astro";
+import Layout from '../layouts/Layout.astro';
+import { EMAIL, FORMSPREE, SITE } from '../data/site';
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+
+const topics = [
+  ['ai-strategy', 'AI strategy and roadmap'],
+  ['digital-transformation', 'Automation'],
+  ['process-optimization', 'Process improvement'],
+  ['custom-solution', 'Custom AI or software'],
+  ['organizational-change', 'HR, leadership, or change management'],
+  ['strategic-partnership', 'Partnership'],
+  ['other', 'Something else, or not sure yet'],
+];
+const faq = [
+  { q: 'How soon will we see something working?', a: 'A proof of concept typically takes 4 to 6 weeks. A full rollout typically takes 12 to 16 weeks, depending on scope.' },
+  { q: 'What will it cost?', a: 'It depends on the scope. After the first call you get a written proposal with the scope, timeline, and cost.' },
+  { q: "How will we know it's working?", a: 'We agree on the numbers before we build, then measure the proof of concept against them.' },
+  { q: 'Will it work with the systems we already have?', a: "That's part of the job. We connect AI to the systems you run today, and we can update older ones." },
+  { q: 'Can our own team run it afterward?', a: 'Yes. We train your team during the rollout and hand over the skills to run it.' },
+  { q: 'How do you help people adopt the new tools?', a: 'We coach executives, train teams, and plan the change alongside the build, so people are ready when the software is.' },
+  { q: 'Where do you work?', a: "We're remote-first, so we can work with clients anywhere." },
+];
+// This text must match what send() does with the message.
+const privacy = endpoint
+  ? "This form sends your message to HilBar's Microsoft 365 mailbox through Cloudflare. If that fails, Formspree, an outside form service, handles it instead. Please leave out passwords, personal records, and confidential data."
+  : 'Formspree, an outside form service, handles this form and passes your message to HilBar. Please leave out passwords, personal records, and confidential data.';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const cam = (...stops: object[]) => JSON.stringify(stops);
 ---
 
 <Layout
-  title="Contact HilBar Consulting - Schedule AI Transformation Consultation"
-  description="Contact HilBar Consulting for enterprise AI transformation, strategic consulting, and digital innovation. Schedule your free consultation to accelerate business growth through AI-powered solutions."
+  title="Contact HilBar | Talk to us about your AI project"
+  description="Tell us what you want AI to do for your business. We reply within 24 hours to set up a 45-minute call, then send a written proposal."
+  waterline={44}
+  schema={schema}
 >
-  <Navigation />
-
-  <!-- Structured Data for SEO -->
-  <!-- Structured Data for Contact Page -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ContactPage",
-      "url": "https://hilbar.llc/contact",
-      "name": "Contact HilBar Consulting",
-      "description": "Reach out to HilBar Consulting to discuss AI strategy, supply chain optimization, HR transformation, and digital innovation opportunities.",
-      "mainEntity": {
-        "@type": "Organization",
-        "name": "HilBar Consulting",
-        "url": "https://hilbar.llc",
-        "logo": "https://hilbar.llc/hilbar_logo_nobg.png",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "Sales",
-          "email": "info@hilbar.llc",
-          "areaServed": "Global",
-          "availableLanguage": ["English"]
-        },
-        "sameAs": ["https://www.linkedin.com/company/hilbar-consulting"],
-        "foundingDate": "2023",
-        "serviceArea": {
-          "@type": "Place",
-          "name": "Global"
-        },
-        "knowsAbout": [
-          "AI Consulting",
-          "Digital Transformation",
-          "Organizational Change",
-          "Supply Chain Intelligence",
-          "HR Tech",
-          "ML Implementation"
-        ]
-      }
-    }
-  </script>
-
-  <!-- FAQ Structured Data for Contact Page -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What happens after I contact HilBar?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "We typically respond within 4-6 hours. You'll be invited to a 45-minute strategy session to assess your needs and determine the best transformation approach."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Do you offer free consultations?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes, we offer an initial strategic consultation at no cost to evaluate your goals, challenges, and AI readiness."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What industries does HilBar serve?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "HilBar serves enterprise clients across industries including supply chain, manufacturing, HR, and tech, with a global remote-first delivery model."
-          }
-        }
-      ]
-    }
-  </script>
-
-  <!-- Hero Section -->
-  <section class="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-7xl mx-auto">
-      <div class="text-center mb-16" data-aos="fade-up">
-        <div
-          class="inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-pink-100 to-red-100 dark:from-pink-900/30 dark:to-red-900/30 rounded-full mb-6"
-        >
-          <span class="w-2 h-2 bg-pink-500 rounded-full"></span>
-          <span class="text-sm font-semibold text-pink-700 dark:text-pink-300"
-            >GET STARTED</span
-          >
-        </div>
-        <h1
-          class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-6 bg-gradient-to-r from-slate-900 via-pink-600 to-slate-900 dark:from-white dark:via-pink-400 dark:to-white bg-clip-text text-transparent"
-        >
-          Let's Build Something Amazing
-        </h1>
-        <p
-          class="text-xl sm:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto leading-relaxed"
-        >
-          HilBar Consulting delivers high-impact solutions at the intersection
-          of AI, software engineering, and organizational strategy.
-          <span class="font-semibold text-slate-900 dark:text-white"
-            >Ready to scale smarter, execute faster, and lead with clarity?</span
-          >
-        </p>
-      </div>
-
-      <!-- Value Proposition Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div
-          class="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl p-6 border border-blue-200/50 dark:border-blue-700/30"
-        >
-          <div
-            class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mb-4"
-          >
-            <svg
-              class="w-6 h-6 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-              ></path>
-            </svg>
-          </div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-2">
-            AI & Software Engineering
-          </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
-            Intelligent platforms and automation solutions
-          </p>
-        </div>
-
-        <div
-          class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-6 border border-purple-200/50 dark:border-purple-700/30"
-        >
-          <div
-            class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4"
-          >
-            <svg
-              class="w-6 h-6 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 919.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-              ></path>
-            </svg>
-          </div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-2">
-            Organizational Strategy
-          </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
-            Leadership, HR, and talent transformation
-          </p>
-        </div>
-
-        <div
-          class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-2xl p-6 border border-emerald-200/50 dark:border-emerald-700/30"
-        >
-          <div
-            class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl flex items-center justify-center mb-4"
-          >
-            <svg
-              class="w-6 h-6 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
-          </div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-2">
-            High-Impact Solutions
-          </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
-            Complete transformation for a rapidly evolving world
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Form & Info Section -->
-  <section class="py-16 px-4 sm:px-6 lg:px-8" id="contact-form">
-    <div class="max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
-        <!-- Strategic Contact Form -->
-        <div data-aos="fade-right">
-          <div
-            class="bg-white dark:bg-slate-800 rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200/50 dark:border-slate-600/30"
-          >
-            <h2 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">
-              Send us a message
-            </h2>
-            <p class="text-slate-600 dark:text-slate-400 mb-8">
-              Tell us about your project and how we can help you scale smarter.
-            </p>
-
-            <form
-              id="hilbar-form"
-              class="space-y-6"
-              itemscope
-              itemtype="https://schema.org/ContactAction"
-            >
-              <input
-                type="hidden"
-                name="_next"
-                value="https://hilbar.llc/thank-you"
-              />
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label
-                    for="name"
-                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                    >Full Name *</label
-                  >
-                  <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    required
-                    itemprop="name"
-                    class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                    placeholder="Executive Name"
-                  />
-                </div>
-                <div>
-                  <label
-                    for="email"
-                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                    >Business Email *</label
-                  >
-                  <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    required
-                    itemprop="email"
-                    class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                    placeholder="executive@company.com"
-                  />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label
-                    for="company"
-                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                    >Company *</label
-                  >
-                  <input
-                    type="text"
-                    name="company"
-                    id="company"
-                    required
-                    itemprop="organization"
-                    class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                    placeholder="Your Organization"
-                  />
-                </div>
-                <div>
-                  <label
-                    for="role"
-                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                    >Role/Title</label
-                  >
-                  <input
-                    type="text"
-                    name="role"
-                    id="role"
-                    itemprop="jobTitle"
-                    class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                    placeholder="CEO, CTO, VP Operations..."
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  for="challenge"
-                  class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                  >Primary Business Challenge *</label
-                >
-                <select
-                  name="challenge"
-                  id="challenge"
-                  required
-                  class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                >
-                  <option value="">Select your primary focus...</option>
-                  <option value="ai-strategy"
-                    >AI Strategy & Roadmap Development</option
-                  >
-                  <option value="digital-transformation"
-                    >Digital Transformation & Automation</option
-                  >
-                  <option value="process-optimization"
-                    >Process Optimization & Efficiency</option
-                  >
-                  <option value="competitive-advantage"
-                    >Competitive Advantage Through AI</option
-                  >
-                  <option value="organizational-change"
-                    >Organizational Change Management</option
-                  >
-                  <option value="custom-solution"
-                    >Custom AI Solution Development</option
-                  >
-                  <option value="strategic-partnership"
-                    >Strategic Partnership Discussion</option
-                  >
-                </select>
-              </div>
-
-              <div>
-                <label
-                  for="objectives"
-                  class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                  >Transformation Objectives *</label
-                >
-                <textarea
-                  name="objectives"
-                  id="objectives"
-                  rows="4"
-                  required
-                  itemprop="description"
-                  class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300 resize-none"
-                  placeholder="Describe your business objectives, current challenges, and what success looks like for your organization..."
-                ></textarea>
-              </div>
-
-              <div>
-                <label
-                  for="timeline"
-                  class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                  >Expected Timeline</label
-                >
-                <select
-                  name="timeline"
-                  id="timeline"
-                  class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
-                >
-                  <option value="">Select implementation timeline...</option>
-                  <option value="immediate">Immediate (1-3 months)</option>
-                  <option value="near-term">Near-term (3-6 months)</option>
-                  <option value="mid-term">Mid-term (6-12 months)</option>
-                  <option value="strategic"
-                    >Strategic planning (12+ months)</option
-                  >
-                  <option value="exploring">Exploring options</option>
-                </select>
-              </div>
-
-              <div class="pt-4">
-                <button
-                  type="submit"
-                  class="w-full px-8 py-4 bg-gradient-to-r from-pink-600 to-red-600 hover:from-pink-500 hover:to-red-500 text-white rounded-xl font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 flex items-center justify-center"
-                >
-                  Send Message
-                  <svg
-                    class="ml-3 w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                  </svg>
-                </button>
-                <p
-                  class="text-xs text-slate-500 dark:text-slate-400 mt-3 text-center"
-                >
-                  We'll respond within 24 hours
-                </p>
-              </div>
-            </form>
-
-            <script>
-              const form = document.getElementById("hilbar-form");
-
-              form.addEventListener("submit", async (e) => {
-                e.preventDefault();
-
-                const formData = new FormData(form);
-                const data = Object.fromEntries(formData.entries());
-
-                const res = await fetch("https://formspree.io/f/xblyavqo", {
-                  method: "POST",
-                  headers: { Accept: "application/json" },
-                  body: formData,
-                });
-
-                if (res.ok) {
-                  window.location.href = "/thank-you";
-                } else {
-                  alert("Submission failed. Please try again later.");
-                }
-              });
-            </script>
-          </div>
-        </div>
-
-        <!-- Contact Information & Next Steps -->
-        <div data-aos="fade-left">
-          <div class="space-y-8">
-            <!-- Direct Contact -->
-            <div
-              class="bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-700 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-            >
-              <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white">
-                Direct Contact
-              </h3>
-              <div class="space-y-4">
-                <div
-                  class="flex items-center group cursor-pointer"
-                  onclick="window.location.href='mailto:info@hilbar.llc'"
-                >
-                  <div
-                    class="w-12 h-12 bg-gradient-to-br from-pink-500 to-red-500 rounded-xl flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300"
-                  >
-                    <svg
-                      class="w-6 h-6 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                      ></path>
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 class="font-semibold text-slate-900 dark:text-white">
-                      Enterprise Inquiries
-                    </h4>
-                    <p class="text-pink-600 dark:text-pink-400 font-medium">
-                      info@hilbar.llc
-                    </p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                      Typical response: 4-6 hours
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-center">
-                  <div
-                    class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mr-4"
-                  >
-                    <svg
-                      class="w-6 h-6 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9V3"
-                      ></path>
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 class="font-semibold text-slate-900 dark:text-white">
-                      Global Reach
-                    </h4>
-                    <p class="text-slate-600 dark:text-slate-400">
-                      Remote-first, worldwide delivery
-                    </p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                      Time zones: EST, PST, GMT, CET
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- What Happens Next -->
-            <div
-              class="bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-700 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-            >
-              <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white">
-                What Happens Next
-              </h3>
-              <div class="space-y-6">
-                <div class="flex items-start">
-                  <div
-                    class="w-8 h-8 bg-gradient-to-br from-pink-500 to-red-500 rounded-lg flex items-center justify-center mr-4 flex-shrink-0"
-                  >
-                    <span class="text-white font-bold text-sm">1</span>
-                  </div>
-                  <div>
-                    <h4
-                      class="font-semibold text-slate-900 dark:text-white mb-1"
-                    >
-                      Initial Assessment
-                    </h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
-                      We'll review your submission and respond within 4-6 hours
-                      with next steps
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-start">
-                  <div
-                    class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center mr-4 flex-shrink-0"
-                  >
-                    <span class="text-white font-bold text-sm">2</span>
-                  </div>
-                  <div>
-                    <h4
-                      class="font-semibold text-slate-900 dark:text-white mb-1"
-                    >
-                      Strategy Session
-                    </h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
-                      45-minute consultation to assess AI readiness and identify
-                      opportunities
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-start">
-                  <div
-                    class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-green-500 rounded-lg flex items-center justify-center mr-4 flex-shrink-0"
-                  >
-                    <span class="text-white font-bold text-sm">3</span>
-                  </div>
-                  <div>
-                    <h4
-                      class="font-semibold text-slate-900 dark:text-white mb-1"
-                    >
-                      Custom Proposal
-                    </h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
-                      Detailed transformation roadmap with timeline, investment,
-                      and ROI projections
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Alternative Contact -->
-            <div
-              class="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl p-6 border border-blue-200/50 dark:border-blue-700/30"
-            >
-              <h4 class="font-bold text-slate-900 dark:text-white mb-2">
-                Prefer Email?
-              </h4>
-              <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                Send us a detailed message about your transformation objectives
-                directly.
-              </p>
-              <a
-                href="mailto:info@hilbar.llc?subject=Enterprise AI Transformation Inquiry&body=Hello HilBar Team,%0D%0A%0D%0AI'm interested in discussing AI transformation opportunities for our organization.%0D%0A%0D%0ACompany:%0D%0AMy Role:%0D%0APrimary Challenge:%0D%0AObjectives:%0D%0A%0D%0APlease schedule a consultation at your earliest convenience.%0D%0A%0D%0AThank you,"
-                class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-semibold hover:from-blue-500 hover:to-cyan-500 transition-all duration-300"
-              >
-                Email Directly
-                <svg
-                  class="ml-2 w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                  ></path>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Enterprise FAQ Section -->
   <section
-    class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-800"
+    class="page-hero"
+    data-cam={cam(
+      { at: 0, waterline: true, h: 6.6, x: 0.8, eye: 0.3, dim: 0.62, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.65 }, list: { h: 12, x: 0.75 } },
+      { at: 0.7, track: true, h: 6.6, x: 0.8, dim: 0.75, line: -1, mobile: { h: 10.5, x: 0.72 }, list: { h: 12, x: 0.75 } },
+    )}
   >
-    <div class="max-w-4xl mx-auto">
-      <div class="text-center mb-16" data-aos="fade-up">
-        <div
-          class="inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-emerald-100 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30 rounded-full mb-6"
-        >
-          <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
-          <span
-            class="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
-            >ENTERPRISE FAQ</span
-          >
-        </div>
-        <h2
-          class="text-3xl sm:text-4xl font-black mb-6 bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent"
-        >
-          Strategic Transformation Questions
-        </h2>
-        <p class="text-xl text-slate-600 dark:text-slate-400">
-          Enterprise-focused answers for executive decision makers
-        </p>
+    <h1>What are you working on?</h1>
+  </section>
+
+  <div class="contact" id="contact-form" data-cam={cam({ at: 0.8, y: -5, h: 6.5, x: 0.84, dim: 0.75, line: -2, mobile: { h: 9 } })}>
+    <form action={FORMSPREE} method="post" data-form data-endpoint={endpoint} data-fallback={FORMSPREE}>
+      <p class="lead">A few lines is enough. We'll reply within 24 hours to set up a <span class="keep">45-minute</span> call.</p>
+      <input type="hidden" name="_next" value={`${SITE}/thank-you/`} />
+      <input type="hidden" name="_subject" value="Website inquiry" />
+      <input type="hidden" name="reference" data-reference />
+      <div class="trap" aria-hidden="true">
+        <label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
       </div>
-
-      <div class="space-y-6" data-aos="fade-up" data-aos-delay="200">
-        <div
-          class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-          itemscope
-          itemtype="https://schema.org/Question"
-        >
-          <h3
-            class="text-lg font-bold mb-3 text-slate-900 dark:text-white"
-            itemprop="name"
-          >
-            What ROI can we expect from AI transformation initiatives?
-          </h3>
-          <div
-            itemprop="acceptedAnswer"
-            itemscope
-            itemtype="https://schema.org/Answer"
-          >
-            <p class="text-slate-600 dark:text-slate-400" itemprop="text">
-              Enterprise clients typically see 3X faster ROI compared to
-              traditional approaches, with average cost reductions of 45% in
-              operational processes. ROI varies by industry and implementation
-              scope, but most organizations achieve payback within 12-18 months
-              through efficiency gains, automation savings, and competitive
-              advantages.
-            </p>
-          </div>
+      <div class="fields">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="120" required /></div>
+        <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required /></div>
+        <div class="field"><label for="company">Company</label><input id="company" name="company" autocomplete="organization" maxlength="160" required /></div>
+        <div class="field">
+          <label for="challenge">What's it about?</label>
+          <select id="challenge" name="challenge" required>
+            <option value="">Choose one</option>
+            {topics.map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
         </div>
-
-        <div
-          class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-          itemscope
-          itemtype="https://schema.org/Question"
-        >
-          <h3
-            class="text-lg font-bold mb-3 text-slate-900 dark:text-white"
-            itemprop="name"
-          >
-            How do you ensure enterprise-grade security and compliance?
-          </h3>
-          <div
-            itemprop="acceptedAnswer"
-            itemscope
-            itemtype="https://schema.org/Answer"
-          >
-            <p class="text-slate-600 dark:text-slate-400" itemprop="text">
-              We implement enterprise-grade security frameworks including SOC 2
-              compliance, end-to-end encryption, and industry-specific
-              regulations (GDPR, HIPAA, SOX). All AI models and data processing
-              adhere to zero-trust architecture principles with comprehensive
-              audit trails and governance controls.
-            </p>
-          </div>
+        <div class="field full">
+          <label for="objectives">What do you want to get done?</label>
+          <p class="hint" id="objectives-hint">What's the problem, and who deals with it today?</p>
+          <textarea id="objectives" name="objectives" maxlength="5000" aria-describedby="objectives-hint" required></textarea>
         </div>
-
-        <div
-          class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-          itemscope
-          itemtype="https://schema.org/Question"
-        >
-          <h3
-            class="text-lg font-bold mb-3 text-slate-900 dark:text-white"
-            itemprop="name"
-          >
-            What's your approach to organizational change management?
-          </h3>
-          <div
-            itemprop="acceptedAnswer"
-            itemscope
-            itemtype="https://Schema.org/Answer"
-          >
-            <p class="text-slate-600 dark:text-slate-400" itemprop="text">
-              Our transformation methodology integrates technical implementation
-              with executive coaching, team capability building, and culture
-              development. We ensure sustainable adoption through structured
-              change management, AI literacy programs, and executive leadership
-              alignment throughout the transformation journey.
-            </p>
-          </div>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-slate-200/50 dark:border-slate-600/30"
-          itemscope
-          itemtype="https://schema.org/Question"
-        >
-          <h3
-            class="text-lg font-bold mb-3 text-slate-900 dark:text-white"
-            itemprop="name"
-          >
-            How quickly can we see measurable business impact?
-          </h3>
-          <div
-            itemprop="acceptedAnswer"
-            itemscope
-            itemtype="https://schema.org/Answer"
-          >
-            <p class="text-slate-600 dark:text-slate-400" itemprop="text">
-              Our rapid prototyping approach delivers proof-of-concept results
-              within 4-6 weeks, with measurable KPIs and business impact. Full
-              enterprise implementation typically takes 12-16 weeks, with
-              continuous optimization and scaling based on performance metrics
-              and business objectives.
-            </p>
-          </div>
+        <div class="field full">
+          <p class="privacy">{privacy}</p>
+          <div><button class="button" type="submit" aria-disabled="false">Send message</button></div>
+          <p class="status" role="status" data-status></p>
         </div>
       </div>
+    </form>
+
+    <div class="aside">
+      <section>
+        <h2>Prefer email?</h2>
+        <a class="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      </section>
+      <section>
+        <h2>What happens next</h2>
+        <ol role="list">
+          <li><strong>We reply</strong> Within 24 hours.</li>
+          <li><strong>We talk</strong> 45 minutes on where you stand with AI and where it could help.</li>
+          <li><strong>You get a proposal</strong> The scope, the timeline, and the cost, in writing.</li>
+        </ol>
+      </section>
     </div>
+  </div>
+
+  <section class="faq" data-cam={cam({ at: 'mid', y: -7.5, h: 7, x: 0.88, dim: 0.35, line: -0.1, mobile: { dim: 0.7, line: -3 } })}>
+    <h2>Common questions</h2>
+    {faq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
   </section>
 </Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const controls = [...form.querySelectorAll<Control>('.field :is(input, select, textarea)')];
+
+  const hints = new Map(controls.map((control) => [control, control.getAttribute('aria-describedby')]));
+
+  form.noValidate = true;
+
+  // The Worker uses the same pattern.
+  const EMAIL_PATTERN = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+  const messages: Record<string, string> = {
+    email: 'Enter an email address like name@company.com.',
+    challenge: 'Choose a topic. "Not sure yet" is fine.',
+    objectives: 'Tell us what you want to get done.',
+  };
+
+  function isValid(control: Control) {
+    const value = control.value.trim();
+    if (!value) return !control.required;
+    return control.id !== 'email' || EMAIL_PATTERN.test(value);
+  }
+
+  function mark(control: Control, valid: boolean) {
+    const id = `${control.id}-error`;
+    document.getElementById(id)?.remove();
+    control.setAttribute('aria-invalid', String(!valid));
+    const described = [!valid && id, hints.get(control)].filter(Boolean).join(' ');
+    if (described) control.setAttribute('aria-describedby', described);
+    else control.removeAttribute('aria-describedby');
+    if (valid) return;
+    const error = document.createElement('p');
+    error.id = id;
+    error.className = 'error';
+    error.textContent = messages[control.id] ?? `Enter your ${control.labels![0].textContent!.toLowerCase()}.`;
+    control.after(error);
+  }
+
+  function check(control: Control) {
+    const valid = isValid(control);
+    mark(control, valid);
+    return valid;
+  }
+  for (const control of controls) {
+    control.addEventListener('input', () => {
+      if (control.getAttribute('aria-invalid') === 'true') check(control);
+    });
+  }
+
+  type Result = { state: 'sent' | 'wait' | 'failed' } | { state: 'fields'; fields: string[] };
+
+  /** Try our own endpoint first. Formspree takes the message only if the endpoint is down. */
+  async function send(data: FormData): Promise<Result> {
+    const { endpoint, fallback } = form.dataset;
+    if (endpoint) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(data)),
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (res.ok) return { state: 'sent' };
+        if (res.status === 429) return { state: 'wait' };
+        if (res.status === 422) return { state: 'fields', fields: (await res.json()).fields };
+      } catch {
+        // Continue to the fallback. The reference shows if a message arrives twice.
+      }
+    }
+    try {
+      const res = await fetch(fallback!, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+      return { state: res.ok ? 'sent' : 'failed' };
+    } catch {
+      return { state: 'failed' };
+    }
+  }
+
+  const reference = form.querySelector<HTMLInputElement>('[data-reference]')!;
+  reference.value = crypto.randomUUID().slice(0, 8);
+
+  // A disabled button loses the keyboard focus, so only mark it as disabled.
+  let sending = false;
+  function setSending(value: boolean) {
+    sending = value;
+    button.setAttribute('aria-disabled', String(value));
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (sending) return;
+    const invalid = controls.filter((control) => !check(control));
+    if (invalid.length) {
+      invalid[0].focus();
+      return;
+    }
+    setSending(true);
+    status.textContent = 'Sending';
+    const result = await send(new FormData(form));
+    if (result.state === 'sent') {
+      window.location.href = '/thank-you/';
+      return;
+    }
+    setSending(false);
+    if (result.state === 'fields') {
+      status.textContent = '';
+      const rejected = controls.filter((control) => result.fields.includes(control.name));
+      rejected.forEach((control) => mark(control, false));
+      rejected[0]?.focus();
+    } else if (result.state === 'wait') {
+      status.textContent = 'That was several messages in a row. Wait a minute, then send again.';
+    } else {
+      status.textContent = "Your message didn't send. Try again, or email info@hilbar.llc. What you wrote is still here.";
+    }
+  });
+  window.addEventListener('pageshow', () => { setSending(false); status.textContent = ''; });
+</script>

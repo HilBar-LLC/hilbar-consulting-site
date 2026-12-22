@@ -1,0 +1,59 @@
+---
+import LogoMark from './LogoMark.astro';
+import { NAV } from '../data/site';
+
+interface Props {
+  /** The page starts under the water, so the header text is light from the first paint. */
+  underwater?: boolean;
+}
+
+const { underwater = false } = Astro.props;
+const trim = (path: string) => path.replace(/(.)\/$/, '$1');
+const current = (href: string) => (trim(href) === trim(Astro.url.pathname) ? 'page' : undefined);
+---
+
+<header class:list={['header', 'at-top', { 'on-water': underwater }]} data-header>
+  <a class="brand" href="/" aria-label="HilBar home"><LogoMark /><span>HILBAR</span></a>
+  <nav aria-label="Main">
+    <ul>
+      {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+    </ul>
+  </nav>
+  <button class="motion" type="button" data-motion aria-pressed="false" aria-label="Pause motion" title="Pause motion" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="play" d="M8 5l11 7-11 7z" /></svg>
+  </button>
+  <a class="button" href="/contact/" aria-current={current('/contact/')}>Talk to us</a>
+  <button class="plain menu-open" type="button" aria-haspopup="dialog" data-menu-open>Menu</button>
+</header>
+
+<dialog class="menu" aria-label="Menu" data-menu>
+  <button class="plain menu-close" type="button" data-menu-close>Close</button>
+  <nav aria-label="Mobile">
+    <ul>
+      {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="button" href="/contact/">Talk to us</a>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  document.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.close();
+  });
+
+  let last = window.scrollY;
+  function update() {
+    const y = window.scrollY;
+    header.classList.toggle('at-top', y < 24);
+    if (Math.abs(y - last) < 6) return;
+    header.classList.toggle('is-hidden', y > last && y > 120);
+    last = y;
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>

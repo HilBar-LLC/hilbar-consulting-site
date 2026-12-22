@@ -1,2 +1,0 @@
-# hil
-hilbar-consulting-site
