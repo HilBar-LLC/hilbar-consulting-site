@@ -20,20 +20,28 @@ const url = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE).href;
 const image = `${SITE}/og.jpg`;
 const organization = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
+  '@type': 'Organization',
   '@id': `${SITE}/#organization`,
-  name: 'HilBar Consulting',
+  name: 'HilBar',
+  alternateName: 'HilBar Consulting',
   legalName: 'HilBar LLC',
   url: SITE,
   logo: `${SITE}/hilbar_logo_nobg.png`,
   image,
-  description: 'AI consulting, full stack software development, and HR and leadership transformation.',
+  description: 'AI consulting, custom software development, HR technology, and leadership coaching.',
   email: EMAIL,
   foundingDate: '2023',
-  areaServed: 'Worldwide',
   sameAs: ['https://www.linkedin.com/company/hilbar-consulting', 'https://github.com/HilBar-LLC'],
-  knowsAbout: ['AI strategy', 'Machine learning', 'Full stack software development', 'HR technology', 'Change management', 'Executive coaching'],
+  knowsAbout: ['AI strategy', 'Machine learning', 'Custom software development', 'HR technology', 'Change management', 'Executive coaching'],
 };
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'HilBar',
+  alternateName: 'HilBar Consulting',
+  url: `${SITE}/`,
+};
+const isHome = Astro.url.pathname === '/';
 const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
@@ -47,14 +55,14 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#dbe6ea" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HilBar Consulting" />
+    <meta property="og:site_name" content="HilBar" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="An iceberg shaped like the HilBar logo, with the words: AI is the tip. We build the rest." />
+    <meta property="og:image:alt" content="An iceberg shaped like the HilBar logo, with the words: AI is the tip. We build the rest. AI consulting and custom software." />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // The canvas must have a size before the scene starts.
@@ -66,12 +74,27 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <script is:inline type="application/ld+json" set:html={json(organization)} />
+    {isHome && <script is:inline type="application/ld+json" set:html={json(website)} />}
     {schema && <script is:inline type="application/ld+json" set:html={json(schema)} />}
+    <noscript>
+      <style is:inline>
+        /* The menu button needs a script. Without one, show the links next to the mark.
+           `html` makes these rules stronger than global.css, which loads later. */
+        html .menu-open { display: none; }
+        html .header nav { display: block; }
+        @media (max-width: 60rem) {
+          html .brand span { display: none; }
+          html .header { gap: 0.5rem; }
+          html .header nav ul { gap: 0.6rem; }
+          html .header nav a { font-size: clamp(0.8rem, 3.7vw, 1rem); white-space: nowrap; }
+        }
+      </style>
+    </noscript>
   </head>
   <body style={waterline === undefined ? undefined : `--wl: ${waterline}`}>
     <a class="skip" href="#main">Skip to content</a>
     <canvas class="scene" data-berg aria-hidden="true"></canvas>
-    <Header />
+    <Header underwater={waterline !== undefined && waterline < 0} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

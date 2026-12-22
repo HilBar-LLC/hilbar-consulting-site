@@ -24,7 +24,9 @@ interface Stop {
   waterline?: boolean;
   track?: boolean;
   mobile?: Partial<Stop>;
-  /** For landscape phones. Applies after `mobile`. */
+  /** For screens where the diagram is a list. Applies after `mobile`. */
+  list?: Partial<Stop>;
+  /** For landscape phones. Applies last. */
   short?: Partial<Stop>;
 }
 interface View {
@@ -38,6 +40,7 @@ interface View {
   ink: number;
 }
 interface Key extends View {
+  section: HTMLElement;
   scroll: number;
   linear: boolean;
 }
@@ -46,6 +49,8 @@ const TAN = 0.25;
 const GLASS = 2.6;
 const MOBILE = window.matchMedia('(max-width: 60rem)');
 const SHORT = window.matchMedia('(max-height: 34rem)');
+// The diagram is a list on these screens. global.css has the same query.
+const LIST = window.matchMedia('(max-height: 34rem), (max-width: 34rem)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const KEEL = -9.8;
 const BERG_STRIDE = 9;
@@ -138,7 +143,8 @@ function start(canvas: HTMLCanvasElement): boolean {
   let lastInput = 0;
   let skip = false;
   let frame = 0;
-  let paused = REDUCED.matches || localStorage.getItem(PAUSE_KEY) === '1';
+  const shouldPause = () => REDUCED.matches || localStorage.getItem(PAUSE_KEY) === '1';
+  let paused = shouldPause();
   let intro = paused ? 1 : 0;
 
   function measure() {
@@ -155,7 +161,7 @@ function start(canvas: HTMLCanvasElement): boolean {
       const box = section.getBoundingClientRect();
       const top = box.top + window.scrollY;
       for (const raw of JSON.parse(section.dataset.cam!) as Stop[]) {
-        const stop = { ...raw, ...(MOBILE.matches && raw.mobile), ...(SHORT.matches && raw.short) };
+        const stop = { ...raw, ...(MOBILE.matches && raw.mobile), ...(LIST.matches && raw.list), ...(SHORT.matches && raw.short) };
         const offset = stop.at === 'mid' ? (box.height - height) / 2 : stop.at * height;
         const scroll = Math.max(0, top + offset);
         const previous = keys.at(-1);
@@ -167,10 +173,17 @@ function start(canvas: HTMLCanvasElement): boolean {
           y = previous.y - ((scroll - previous.scroll) / height) * glassHeight(stop.h);
         }
         keys.push({
-          scroll, y, h: stop.h, x: stop.x, dim: stop.dim ?? 0, line: stop.line ?? 0.12, ink: 1,
+          section, scroll, y, h: stop.h, x: stop.x, dim: stop.dim ?? 0, line: stop.line ?? 0.12, ink: 1,
           eye: stop.eye ?? y + 0.3,
           linear: Boolean(stop.track),
         });
+      }
+    }
+    // Without motion, each section holds one view: the view of its last stop.
+    if (paused) {
+      for (let i = keys.length - 2; i >= 0; i--) {
+        const [a, b] = [keys[i], keys[i + 1]];
+        if (a.section === b.section && !b.linear) keys[i] = { ...b, scroll: a.scroll, linear: a.linear };
       }
     }
   }
@@ -185,6 +198,8 @@ function start(canvas: HTMLCanvasElement): boolean {
     // While the ice changes sides, it crosses the text. Hide the line and dim the ice.
     const crossing = Math.abs(b.x - a.x) > 0.1 ? 1 - Math.abs(2 * t - 1) : 0;
     const ink = Math.max(0, 1 - crossing * 5);
+    // Without motion, change the view in one step. The line and the ice still fade near the text.
+    if (paused && !b.linear) t = Math.round(t);
     const mix = (k: keyof View) => a[k] + (b[k] - a[k]) * t;
     return { y: mix('y'), h: mix('h'), x: mix('x'), eye: mix('eye'), dim: Math.min(0.8, mix('dim') + crossing * 0.45), line: mix('line'), ink };
   }
@@ -247,8 +262,9 @@ function start(canvas: HTMLCanvasElement): boolean {
     }
     if (stage) {
       const box = stage.getBoundingClientRect();
-      const at = -box.top / small;
-      stage.classList.toggle('is-open', SHORT.matches || (at > 0.3 && at < 1.0));
+      // Close the labels when the pinned view starts to leave, before they reach the sky.
+      const open = box.top < -0.15 * small && box.bottom > 0.92 * small;
+      stage.classList.toggle('is-open', LIST.matches || open);
     }
   }
 
@@ -317,15 +333,21 @@ function start(canvas: HTMLCanvasElement): boolean {
     }
   }
 
+  function setPaused(value: boolean) {
+    paused = value;
+    if (paused) intro = 1;
+    showPaused();
+    measure();
+    request();
+  }
+
   for (const toggle of toggles) {
     toggle.addEventListener('click', () => {
-      paused = !paused;
-      localStorage.setItem(PAUSE_KEY, paused ? '1' : '0');
-      if (paused) intro = 1;
-      showPaused();
-      request();
+      localStorage.setItem(PAUSE_KEY, paused ? '0' : '1');
+      setPaused(!paused);
     });
   }
+  REDUCED.addEventListener('change', () => setPaused(shouldPause()));
   const onInput = () => { lastInput = performance.now(); request(); };
   window.addEventListener('scroll', onInput, { passive: true });
   window.addEventListener('pointermove', (e) => {

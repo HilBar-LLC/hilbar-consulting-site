@@ -5,48 +5,40 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
 
 const layers = [
   { y: 1.1, name: 'The demo', text: 'A model answers a question.', above: true },
-  { y: -1.2, name: 'Strategy', text: 'Which problems to solve, and in what order.' },
-  { y: -2.9, name: 'Data and integrations', text: 'The systems you already run, connected.' },
-  { y: -4.6, name: 'Software', text: 'The apps your people open every day.' },
-  { y: -6.3, name: 'Governance', text: 'Who can use what, and who checks the output.' },
+  { y: -1.6, name: 'Strategy', text: 'Which problems to solve, and in what order.' },
+  { y: -3.2, name: 'Data and integrations', text: 'The systems you already run, connected.' },
+  { y: -4.8, name: 'Software', text: 'The apps your people open every day.' },
+  { y: -6.4, name: 'Governance', text: 'Who can use what, and who checks the output.' },
   { y: -8, name: 'People', text: 'Coaching, training, and new ways to work.' },
 ];
 
 // Where each label sits on the still image, for browsers without WebGL.
 const fallback = (y: number) => `${((0.5 - (y + 3.5) / 13.2) * 100).toFixed(1)}%`;
-
-const fields = [
-  { key: 'quantity', label: 'Quantity', value: '500' },
-  { key: 'product', label: 'Product', value: 'Tumbler' },
-  { key: 'color', label: 'Color', value: 'Navy' },
-  { key: 'imprint', label: 'Imprint', value: 'White logo, one side' },
-  { key: 'due', label: 'Due', value: 'March 14' },
-];
 ---
 
 <Layout
-  title="HilBar | AI consulting, software, and the people side"
-  description="HilBar is an AI consulting and software firm. We plan the strategy, build the platform, and get your people ready to use it."
+  title="AI Consulting and Custom Software | HilBar"
+  description="HilBar is an AI consulting and software firm. We help you pick the right projects, build the software, and train your people to use it. Remote-first."
 >
   <section
     class="hero"
     data-cam={cam(
-      { at: 0, waterline: true, h: 6.2, x: 0.74, eye: 0.3, line: 0.16, mobile: { h: 8.4, x: 0.54, dim: 0.48, line: -3 }, short: { h: 6.6, x: 0.8 } },
-      { at: 0.7, track: true, h: 6.2, x: 0.74, mobile: { h: 8.4, x: 0.54, dim: 0.48, line: -3 }, short: { h: 6.6, x: 0.8 } },
+      { at: 0, waterline: true, h: 6.2, x: 0.74, eye: 0.3, line: 0.16, mobile: { h: 9.2, x: 0.54, dim: 0.6, line: -3 }, list: { x: 0.7 }, short: { h: 6.6, x: 0.8 } },
+      { at: 0.7, track: true, h: 6.2, x: 0.74, mobile: { h: 9.2, x: 0.54, dim: 0.6, line: -3 }, list: { x: 0.7 }, short: { h: 6.6, x: 0.8 } },
     )}
   >
     <h1 class="hero-title">
-      <span class="over">AI is<br />the tip.</span>
-      <span class="under">We build<br />the rest.</span>
+      <span class="over">AI is <br />the tip.</span>
+      <span class="under">We build <br />the rest.</span>
     </h1>
     <div class="hero-body">
       <p>
-        HilBar is an AI consulting and software firm. We plan the strategy, build the platform, and get
-        your people ready to use it.
+        HilBar is an AI consulting and software firm. We help you pick the right projects, build the
+        software, and train your people to use it.
       </p>
       <div class="actions">
-        <a class="button" href="/contact">Contact us</a>
-        <a href="#results">See how we cut manual order processing by 75%</a>
+        <a class="button" href="/contact/">Talk to us</a>
+        <a href="#results">See how we cut manual order time by 75%</a>
       </div>
     </div>
   </section>
@@ -56,19 +48,19 @@ const fields = [
     id="below"
     data-stage
     data-cam={cam(
-      { at: 0.4, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, short: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.6 } },
-      { at: 1, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, short: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.6 } },
+      { at: 0.3, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, list: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.4 } },
+      { at: 0.6, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, list: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.4 } },
     )}
   >
     <div class="stage-view">
       <div class="stage-copy">
-        <h2>The demo is the part that floats.</h2>
+        <h2>The demo is the part you see.</h2>
         <p>
           A model that answers one question well is easy to show. Making it useful to your business
-          takes five more kinds of work. We do all of them.
+          takes five more kinds of work. Our engineers and our chief HR officer cover them as one team.
         </p>
       </div>
-      <ul class="layers">
+      <ul class="layers" role="list">
         {layers.map(({ y, name, text, above }, i) => (
           <li class:list={{ above }} data-anchor={y} style={`--i: ${i}; --fallback: ${fallback(y)}`}>
             <strong>{name}</strong>{text}
@@ -81,75 +73,68 @@ const fields = [
   <section
     class="chapter wide brief"
     id="results"
-    data-cam={cam({ at: 0, y: -2.9, h: 5.2, x: 0.98, dim: 0.5, line: -3, mobile: { y: -5, h: 9, dim: 0.72 } }, { at: 'mid', y: -3.3, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.4, h: 9, dim: 0.72 } }, { at: 0.62, y: -3.4, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.5, h: 9, dim: 0.72 } })}
+    data-cam={cam({ at: 'mid', y: -3.3, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.4, h: 9, dim: 0.72 } })}
   >
     <div class="result">
-      <p class="figure-number" aria-hidden="true">75%</p>
+      <p class="figure-number">75%</p>
       <div>
-        <h2>75% less time spent processing orders by hand.</h2>
+        <h2>Less time spent processing orders by hand.</h2>
         <p class="lead">
-          A promotional products company processed its orders manually. We built automation that
-          recognizes products in images, pulls SKUs out of documents, and processes art files.
+          One client, a promotional products company, processed its orders manually. We built
+          automation that recognizes products in images, pulls SKUs out of documents, and processes
+          art files.
+        </p>
+        <p class="quiet">
+          We've also built custom AI models for managing product catalogs, matching SKUs, and
+          processing artwork.
         </p>
       </div>
     </div>
     <div class="bars" role="img" aria-label="Manual processing time after automation is one quarter of the time before.">
-      <div class="bar"><span>Before</span><i style="--w: 100%"></i></div>
-      <div class="bar after"><span>After</span><i style="--w: 25%"></i></div>
-    </div>
-    <div class="reader" data-reader>
-      <div>
-        <h3>What arrives</h3>
-        <blockquote>
-          Hi, can we reorder <mark data-key="quantity">500</mark> of the <mark data-key="color">navy</mark>
-          <mark data-key="product">tumblers</mark>, <mark data-key="imprint">logo on one side in white</mark>?
-          We need them by <mark data-key="due">March 14</mark>. Thanks!
-        </blockquote>
-      </div>
-      <div>
-        <h3>What the system gets</h3>
-        <dl>
-          {fields.map(({ key, label, value }) => (
-            <div data-key={key}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}
-        </dl>
-        <p class="note">A sample we wrote to show the idea. It isn't client data.</p>
-      </div>
+      <div class="bar"><span>Before</span><i></i></div>
+      <div class="bar after"><span>After</span><i></i></div>
     </div>
   </section>
 
   <div id="services">
-    <section class="chapter" id="ai-solutions-section" data-cam={cam({ at: 'mid', y: -3.6, h: 5.2, x: 0.8, mobile: { y: -5.6, h: 9, dim: 0.62, line: -3 } })}>
-      <p class="kicker">AI strategy</p>
-      <h2 class="title press" style="--size: clamp(3rem, 6.4vw, 7rem); --stretch: 104%; --size-small: 14.5vw">Decide what<br />to build.</h2>
+    <section class="chapter" id="ai-solutions-section" data-cam={cam({ at: 'mid', y: -3.6, h: 5.2, x: 0.8, mobile: { y: -5.6, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-1">
+        <span class="kicker">AI strategy consulting</span>
+        Decide what <br />to build.
+      </h2>
       <p class="lead">We find the problems worth solving with AI, put them in order, and set the rules for how the results get used.</p>
       <div class="gets">
         <h3>What you get</h3>
-        <p>A written roadmap that shows the expected return.</p>
+        <p>A written roadmap with an estimate of the return.</p>
       </div>
-      <p class="quiet">Also: machine learning implementation, change management, and AI governance.</p>
+      <p class="quiet">Also: machine learning, change management, and AI governance.</p>
     </section>
 
-    <section class="chapter right" id="software-solutions-section" data-cam={cam({ at: 'mid', y: -5.3, h: 5.2, x: 0.2, mobile: { y: -6.6, h: 9, dim: 0.62, line: -3 } })}>
-      <p class="kicker">Full stack software</p>
-      <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.4rem); --stretch: 86%; --size-small: 17vw">Build the<br />software.</h2>
-      <p class="lead">We write the web and mobile apps, the APIs, the databases, and the cloud setup, from the first prototype to the platform your company runs on.</p>
+    <section class="chapter right" id="software-solutions-section" data-cam={cam({ at: 'mid', y: -5.3, h: 5.2, x: 0.2, mobile: { y: -6.6, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-2">
+        <span class="kicker">Custom software development</span>
+        Build the <br />software.
+      </h2>
+      <p class="lead">We write the web and mobile apps, the APIs, the databases, and the cloud setup. Our founding team has more than 10 years of experience in software engineering, data science, and machine learning.</p>
       <div class="gets">
         <h3>What you get</h3>
-        <p>A working proof of concept in 4 to 6 weeks, measured against numbers we agree on first.</p>
+        <p>Software that fits the way you work, connected to the systems you already have.</p>
       </div>
       <p class="quiet">We work in React, Next.js, TypeScript, Node.js, Python, and Go, on AWS, Google Cloud, or Azure.</p>
     </section>
 
-    <section class="chapter" id="hr-solutions-section" data-cam={cam({ at: 'mid', y: -7.1, h: 5.2, x: 0.8, mobile: { y: -7.8, h: 9, dim: 0.62, line: -3 } })}>
-      <p class="kicker">HR and leadership</p>
-      <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.4rem); --stretch: 74%; --size-small: 19vw">Get people<br />using it.</h2>
-      <p class="lead">AI changes how people are hired, measured, and led. We build the HR tools, and we coach the leaders who have to make them work.</p>
+    <section class="chapter" id="hr-solutions-section" data-cam={cam({ at: 'mid', y: -7.1, h: 5.2, x: 0.8, mobile: { y: -7.8, h: 9, dim: 0.4, line: -3 } })}>
+      <h2 class="title press depth-3">
+        <span class="kicker">HR technology and leadership coaching</span>
+        Get people <br />using it.
+      </h2>
+      <p class="lead">AI changes how people are hired, measured, and led. Our chief HR officer (CHRO) has a background in organizational psychology, talent development, and executive coaching, and leads this part of the work.</p>
       <div class="gets">
         <h3>What you get</h3>
         <p>Leaders coached and teams trained while the software is being built.</p>
       </div>
-      <p class="quiet">HR tools we build: AI-assisted hiring, retention models, performance analytics, and personal learning paths.</p>
+      <p class="quiet">HR tools we can build: AI-assisted hiring, retention models, performance analytics, and personal learning paths.</p>
+      <p class="quiet" id="why-hilbar-section"><a href="/about/">More about our team</a></p>
     </section>
   </div>
 
@@ -158,50 +143,29 @@ const fields = [
     id="process"
     data-cam={cam({ at: 'mid', y: -9, h: 7, x: 0.978, mobile: { line: -3 } })}
   >
-    <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.5rem); --stretch: 66%; --size-small: 19vw">How a project runs.</h2>
-    <ol class="steps">
+    <h2 class="title press depth-4">How a project runs.</h2>
+    <ol class="steps" role="list">
       <li>
         <h3>Assess</h3>
-        <p>We review where you stand with AI, pick the best opportunities, and write a roadmap with the expected return.</p>
+        <p>We look at how you work today and where AI could help. Then we agree on what to do first.</p>
       </li>
       <li>
         <h3>Build</h3>
-        <p>You get a working proof of concept in <strong>4 to 6 weeks</strong>, measured against numbers we agree on first.</p>
+        <p>You get a working proof of concept, typically in <strong>4 to 6 weeks</strong>, measured against numbers we agree on first.</p>
       </li>
       <li>
         <h3>Scale</h3>
-        <p>We roll it out, watch how it performs, and hand your team the skills to run it.</p>
+        <p>A full rollout typically takes <strong>12 to 16 weeks</strong>, depending on scope. We train your team to run it.</p>
       </li>
     </ol>
   </section>
 
-  <section class="chapter brief" id="why-hilbar-section" data-cam={cam({ at: 'mid', y: -10.6, h: 7, x: 0.95, mobile: { line: -3 } })}>
-    <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.6rem); --stretch: 66%; --size-small: 18vw">Engineers and<br />a CHRO.</h2>
-    <p class="lead">
-      Our founding team has more than 10 years in software engineering, data science, and machine
-      learning. It also has a chief HR officer who works in organizational psychology, talent
-      development, and executive coaching.
-    </p>
-    <p class="lead"><a href="/about">More about HilBar</a></p>
-  </section>
-
-  <section class="closing" id="final-cta-section" data-cam={cam({ at: 0, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
+  <section class="closing" id="final-cta-section" data-cam={cam({ at: -0.1, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
     <h2 class="title">Tell us what you want AI to do.</h2>
     <p class="lead">
-      We reply within 24 hours. Next is a 45-minute call, then a proposal with the timeline, the cost,
-      and the expected return.
+      We reply within 24 hours. Next is a <span class="keep">45-minute</span> call, then a written
+      proposal with the scope, timeline, and cost.
     </p>
-    <a class="button" href="/contact">Contact us</a>
+    <a class="button" href="/contact/">Talk to us</a>
   </section>
 </Layout>
-
-<script>
-  // Point at a phrase or a field to see its pair.
-  const reader = document.querySelector<HTMLElement>('[data-reader]')!;
-  const pairs = [...reader.querySelectorAll<HTMLElement>('[data-key]')];
-  reader.addEventListener('pointerover', (event) => {
-    const key = (event.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key;
-    for (const item of pairs) item.classList.toggle('is-on', item.dataset.key === key);
-  });
-  reader.addEventListener('pointerleave', () => pairs.forEach((item) => item.classList.remove('is-on')));
-</script>

@@ -11,22 +11,21 @@ const topics = [
   ['custom-solution', 'Custom AI or software'],
   ['organizational-change', 'HR, leadership, or change management'],
   ['strategic-partnership', 'Partnership'],
-  ['other', 'Something else'],
-];
-const timelines = [
-  ['immediate', '1 to 3 months'],
-  ['near-term', '3 to 6 months'],
-  ['mid-term', '6 to 12 months'],
-  ['strategic', 'More than 12 months'],
-  ['exploring', "We're exploring"],
+  ['other', 'Something else, or not sure yet'],
 ];
 const faq = [
-  { q: 'What does HilBar do?', a: 'AI strategy, full stack software development, and HR and leadership work. Some clients need one of these. Most AI projects need all three.' },
-  { q: 'How soon will we see something working?', a: 'A proof of concept takes 4 to 6 weeks. A full rollout typically takes 12 to 16 weeks, depending on scope.' },
-  { q: 'What happens on the first call?', a: "It's 45 minutes. We talk through where you stand with AI and where it could help. After that you get a proposal with a timeline, a cost, and the expected return." },
+  { q: 'How soon will we see something working?', a: 'A proof of concept typically takes 4 to 6 weeks. A full rollout typically takes 12 to 16 weeks, depending on scope.' },
+  { q: 'What will it cost?', a: 'It depends on the scope. After the first call you get a written proposal with the scope, timeline, and cost.' },
+  { q: "How will we know it's working?", a: 'We agree on the numbers before we build, then measure the proof of concept against them.' },
+  { q: 'Will it work with the systems we already have?', a: "That's part of the job. We connect AI to the systems you run today, and we can update older ones." },
+  { q: 'Can our own team run it afterward?', a: 'Yes. We train your team during the rollout and hand over the skills to run it.' },
   { q: 'How do you help people adopt the new tools?', a: 'We coach executives, train teams, and plan the change alongside the build, so people are ready when the software is.' },
-  { q: 'Where do you work?', a: "We're remote-first and work with clients worldwide." },
+  { q: 'Where do you work?', a: "We're remote-first, so we can work with clients anywhere." },
 ];
+// This text must match what send() does with the message.
+const privacy = endpoint
+  ? "This form sends your message to HilBar's Microsoft 365 mailbox through Cloudflare. If that fails, Formspree, an outside form service, handles it instead. Please leave out passwords, personal records, and confidential data."
+  : 'Formspree, an outside form service, handles this form and passes your message to HilBar. Please leave out passwords, personal records, and confidential data.';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -36,25 +35,25 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
 ---
 
 <Layout
-  title="Contact HilBar"
-  description="Tell us what you want AI to do for your business. We reply within 24 hours and set up a 45-minute call."
+  title="Contact HilBar | Talk to us about your AI project"
+  description="Tell us what you want AI to do for your business. We reply within 24 hours to set up a 45-minute call, then send a written proposal."
   waterline={44}
   schema={schema}
 >
   <section
     class="page-hero"
     data-cam={cam(
-      { at: 0, waterline: true, h: 6.6, x: 0.8, eye: 0.3, dim: 0.62, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.65 } },
-      { at: 0.7, track: true, h: 6.6, x: 0.8, dim: 0.65, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.7 } },
+      { at: 0, waterline: true, h: 6.6, x: 0.8, eye: 0.3, dim: 0.62, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.65 }, list: { h: 12, x: 0.75 } },
+      { at: 0.7, track: true, h: 6.6, x: 0.8, dim: 0.75, line: -1, mobile: { h: 10.5, x: 0.72 }, list: { h: 12, x: 0.75 } },
     )}
   >
     <h1>What are you working on?</h1>
   </section>
 
-  <div class="contact" id="contact-form" data-cam={cam({ at: 0.8, y: -5, h: 6.5, x: 0.84, dim: 0.55, line: -2, mobile: { h: 9, dim: 0.75 } })}>
+  <div class="contact" id="contact-form" data-cam={cam({ at: 0.8, y: -5, h: 6.5, x: 0.84, dim: 0.75, line: -2, mobile: { h: 9 } })}>
     <form action={FORMSPREE} method="post" data-form data-endpoint={endpoint} data-fallback={FORMSPREE}>
-      <p class="lead" style="margin: 0">Send us a few lines. We'll reply within 24 hours.</p>
-      <input type="hidden" name="_next" value={`${SITE}/thank-you`} />
+      <p class="lead">A few lines is enough. We'll reply within 24 hours to set up a <span class="keep">45-minute</span> call.</p>
+      <input type="hidden" name="_next" value={`${SITE}/thank-you/`} />
       <input type="hidden" name="_subject" value="Website inquiry" />
       <input type="hidden" name="reference" data-reference />
       <div class="trap" aria-hidden="true">
@@ -64,24 +63,21 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
         <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="120" required /></div>
         <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required /></div>
         <div class="field"><label for="company">Company</label><input id="company" name="company" autocomplete="organization" maxlength="160" required /></div>
-        <div class="field"><label for="role">Role (optional)</label><input id="role" name="role" autocomplete="organization-title" maxlength="120" /></div>
         <div class="field">
-          <label for="challenge">Topic</label>
+          <label for="challenge">What's it about?</label>
           <select id="challenge" name="challenge" required>
             <option value="">Choose one</option>
             {topics.map(([value, label]) => <option value={value}>{label}</option>)}
           </select>
         </div>
-        <div class="field">
-          <label for="timeline">Timeline (optional)</label>
-          <select id="timeline" name="timeline">
-            <option value="">Choose one</option>
-            {timelines.map(([value, label]) => <option value={value}>{label}</option>)}
-          </select>
-        </div>
-        <div class="field full"><label for="objectives">What do you want to get done?</label><textarea id="objectives" name="objectives" maxlength="5000" required></textarea></div>
         <div class="field full">
-          <div><button class="button" type="submit">Send message</button></div>
+          <label for="objectives">What do you want to get done?</label>
+          <p class="hint" id="objectives-hint">What's the problem, and who deals with it today?</p>
+          <textarea id="objectives" name="objectives" maxlength="5000" aria-describedby="objectives-hint" required></textarea>
+        </div>
+        <div class="field full">
+          <p class="privacy">{privacy}</p>
+          <div><button class="button" type="submit" aria-disabled="false">Send message</button></div>
           <p class="status" role="status" data-status></p>
         </div>
       </div>
@@ -94,10 +90,10 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
       </section>
       <section>
         <h2>What happens next</h2>
-        <ol>
-          <li><strong>We reply</strong>Within 24 hours, from a person.</li>
-          <li><strong>We talk</strong>45 minutes on where you stand with AI and where it could help.</li>
-          <li><strong>You get a proposal</strong>A roadmap with the timeline, the cost, and the expected return.</li>
+        <ol role="list">
+          <li><strong>We reply</strong> Within 24 hours.</li>
+          <li><strong>We talk</strong> 45 minutes on where you stand with AI and where it could help.</li>
+          <li><strong>You get a proposal</strong> The scope, the timeline, and the cost, in writing.</li>
         </ol>
       </section>
     </div>
@@ -116,13 +112,15 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
   type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
   const controls = [...form.querySelectorAll<Control>('.field :is(input, select, textarea)')];
 
+  const hints = new Map(controls.map((control) => [control, control.getAttribute('aria-describedby')]));
+
   form.noValidate = true;
 
   // The Worker uses the same pattern.
   const EMAIL_PATTERN = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
   const messages: Record<string, string> = {
     email: 'Enter an email address like name@company.com.',
-    challenge: 'Choose a topic.',
+    challenge: 'Choose a topic. "Not sure yet" is fine.',
     objectives: 'Tell us what you want to get done.',
   };
 
@@ -136,14 +134,15 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
     const id = `${control.id}-error`;
     document.getElementById(id)?.remove();
     control.setAttribute('aria-invalid', String(!valid));
-    control.removeAttribute('aria-describedby');
+    const described = [!valid && id, hints.get(control)].filter(Boolean).join(' ');
+    if (described) control.setAttribute('aria-describedby', described);
+    else control.removeAttribute('aria-describedby');
     if (valid) return;
     const error = document.createElement('p');
     error.id = id;
     error.className = 'error';
     error.textContent = messages[control.id] ?? `Enter your ${control.labels![0].textContent!.toLowerCase()}.`;
     control.after(error);
-    control.setAttribute('aria-describedby', id);
   }
 
   function check(control: Control) {
@@ -188,21 +187,29 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
   const reference = form.querySelector<HTMLInputElement>('[data-reference]')!;
   reference.value = crypto.randomUUID().slice(0, 8);
 
+  // A disabled button loses the keyboard focus, so only mark it as disabled.
+  let sending = false;
+  function setSending(value: boolean) {
+    sending = value;
+    button.setAttribute('aria-disabled', String(value));
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
     const invalid = controls.filter((control) => !check(control));
     if (invalid.length) {
       invalid[0].focus();
       return;
     }
-    button.disabled = true;
+    setSending(true);
     status.textContent = 'Sending';
     const result = await send(new FormData(form));
     if (result.state === 'sent') {
-      window.location.href = '/thank-you';
+      window.location.href = '/thank-you/';
       return;
     }
-    button.disabled = false;
+    setSending(false);
     if (result.state === 'fields') {
       status.textContent = '';
       const rejected = controls.filter((control) => result.fields.includes(control.name));
@@ -214,5 +221,5 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
       status.textContent = "Your message didn't send. Try again, or email info@hilbar.llc. What you wrote is still here.";
     }
   });
-  window.addEventListener('pageshow', () => { button.disabled = false; status.textContent = ''; });
+  window.addEventListener('pageshow', () => { setSending(false); status.textContent = ''; });
 </script>

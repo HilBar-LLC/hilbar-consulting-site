@@ -63,14 +63,15 @@ void main(){
       float r = fbm(vec3(s.x*1.6, s.y*.55+uTime*.12, uTime*.16));
       float far = smoothstep(uDist-uGlass, uDist*3.5, t);
       vec3 sea = mix(vec3(.20,.47,.53), vec3(.70,.78,.79), clamp(far*.85+(r-.45)*.9,0.,1.));
-      c = mix(sea, vec3(.93,.85,.83), smoothstep(.45,1.,far));
+      // Here c is the sky at the horizon. The far sea fades into it, so no edge shows.
+      c = mix(sea, c, smoothstep(.45,1.,far));
     }
   } else {
     c = waterColor(g);
     float d = -g.y;
     float slant = g.x+g.y*.38;
     float shaft = fbm(vec3(slant*1.15, uTime*.05, 1.))*fbm(vec3(slant*3.1, uTime*.08, 5.));
-    c += vec3(.25,.55,.55)*smoothstep(.16,.5,shaft)*exp(-d*.42)*.75;
+    c += vec3(.25,.55,.55)*smoothstep(.16,.5,shaft)*exp(-d*.42)*.6;
     c += vec3(.10,.20,.20)*exp(-d*3.2);
     c += vec3(.012,.03,.036)*(fbm(vec3(g*.7,uTime*.04))-.5);
     if(d>9.){

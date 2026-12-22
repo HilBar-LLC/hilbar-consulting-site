@@ -22,13 +22,21 @@ One WebGL canvas is behind each page. It uses no libraries.
 
 Each section sets its camera position in a `data-cam` attribute. The `Stop` type in `berg.ts` describes the values.
 
-The scene stops when the visitor selects "Pause motion" or asks the system for reduced motion. If WebGL is not available, the page shows the still images `public/still-hero.webp` and `public/still-berg.webp`. Make new still images when you change the hero or the diagram.
+The scene stops when the visitor selects "Pause motion" or asks the system for reduced motion. Each section then has one still view. If WebGL is not available, the page shows the still images `public/still-hero.webp` and `public/still-berg.webp`. Make new still images when you change the hero or the diagram.
+
+On phones the diagram is a list. `berg.ts` and `global.css` have the same media query for this. Change them together.
+
+## Icons
+
+`public/favicon.svg` is the source for all icons. The favicon files have a transparent background. The app icons show the same mark on `#061f2e`. Make the PNG and ICO files again when you change the SVG file.
 
 ## Contact form
 
 The form sends each message to the endpoint in `PUBLIC_CONTACT_ENDPOINT`. If the endpoint is not set, or if it has a server or network failure, the form sends the message to Formspree. Each message has a reference. If two messages have the same reference, they are copies.
 
-The endpoint is a Cloudflare Worker in `worker/`. It uses Microsoft Graph to send mail from `info@hilbar.llc` to `info@hilbar.llc`. The mail stays in the Microsoft 365 tenant. The visitor's address is the reply-to address.
+The endpoint is a Cloudflare Worker in `worker/`. It uses Microsoft Graph to send mail from `info@hilbar.llc` to `info@hilbar.llc`. The message goes through Cloudflare, then Microsoft 365. The visitor's address is the reply-to address.
+
+The privacy note above the button has one text for each configuration. The build selects the text. If you change where the messages go, change the note in `src/pages/contact.astro`.
 
 ### Set up the endpoint
 

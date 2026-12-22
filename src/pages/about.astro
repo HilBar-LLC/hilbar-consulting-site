@@ -3,15 +3,15 @@ import Layout from '../layouts/Layout.astro';
 
 const cam = (...stops: object[]) => JSON.stringify(stops);
 const services = [
-  { name: 'AI strategy', href: '/#ai-solutions-section', text: 'Choose the problems, plan the work, and set the rules for AI.' },
-  { name: 'Full stack software', href: '/#software-solutions-section', text: 'Web and mobile apps, automation, and updates to older systems.' },
-  { name: 'HR and leadership', href: '/#hr-solutions-section', text: 'HR tools, executive coaching, and AI training for teams.' },
+  { name: 'AI strategy consulting', href: '/#ai-solutions-section', text: 'Choose the problems, plan the work, and set the rules for AI.' },
+  { name: 'Custom software development', href: '/#software-solutions-section', text: 'Web and mobile apps, automation, and updates to older systems.' },
+  { name: 'HR technology and leadership coaching', href: '/#hr-solutions-section', text: 'HR tools, executive coaching, and AI training for teams.' },
 ];
 ---
 
 <Layout
-  title="About HilBar | AI consulting and software"
-  description="HilBar pairs software and machine learning engineers with a CHRO, so the technology works and people use it. Founded in 2023, remote-first, worldwide."
+  title="About HilBar | AI engineers and a CHRO on one team"
+  description="HilBar is an AI consulting and software firm founded in 2023. Our engineers build the software. Our CHRO coaches leaders and prepares teams to use it."
   waterline={-1}
 >
   <section class="deep-hero" data-cam={cam({ at: 0, y: -3.2, h: 6, x: 0.86, dim: 0.1, line: -3, mobile: { y: -5, h: 9, x: 0.7, dim: 0.35, line: -3 } })}>
@@ -22,32 +22,32 @@ const services = [
     </p>
   </section>
 
-  <section class="chapter right" data-cam={cam({ at: 'mid', y: -5.2, h: 5.4, x: 0.2, mobile: { h: 9, dim: 0.65, line: -3 } })}>
-    <h2 class="title press" style="--size: clamp(3rem, 7vw, 7.6rem); --stretch: 82%; --size-small: 16vw">Two halves,<br />one team.</h2>
+  <section class="chapter right" data-cam={cam({ at: 'mid', y: -5.2, h: 5.4, x: 0.2, mobile: { h: 9, dim: 0.45, line: -3 } })}>
+    <h2 class="title press depth-2 long">Engineers <br />and a CHRO, <br />one team.</h2>
     <p class="lead">
-      The engineering half has more than 10 years in software engineering, data science, and machine
-      learning. It writes the code and runs the infrastructure.
+      Our engineers bring more than 10 years of experience in software engineering, data science, and
+      machine learning. They write the code and set up the cloud infrastructure.
     </p>
     <p class="lead">
-      The people half is led by our CHRO, who works in organizational psychology, talent development, and
-      executive coaching. It prepares the leaders and teams who will use what we build.
+      Our chief HR officer (CHRO) has a background in organizational psychology, talent development,
+      and executive coaching, and prepares the leaders and teams who will use what we build.
     </p>
-    <p class="quiet">We're remote-first and work with clients worldwide.</p>
+    <p class="quiet">We're remote-first, so we can work with clients anywhere.</p>
   </section>
 
   <section class="chapter wide brief" data-cam={cam({ at: 'mid', y: -9, h: 7, x: 0.978, dim: 0.2, mobile: { dim: 0.65, line: -3 } })}>
-    <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.5rem); --stretch: 70%; --size-small: 19vw">What we do.</h2>
-    <ul class="links">
+    <h2 class="title press depth-4">What we do.</h2>
+    <ul class="links" role="list">
       {services.map(({ name, href, text }) => <li><a href={href}><strong>{name}</strong>{text}</a></li>)}
     </ul>
   </section>
 
-  <section class="closing" data-cam={cam({ at: 0, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
+  <section class="closing" data-cam={cam({ at: -0.1, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
     <h2 class="title">Tell us what you want AI to do.</h2>
     <p class="lead">
-      We reply within 24 hours. Next is a 45-minute call, then a proposal with the timeline, the cost,
-      and the expected return.
+      We reply within 24 hours. Next is a <span class="keep">45-minute</span> call, then a written
+      proposal with the scope, timeline, and cost.
     </p>
-    <a class="button" href="/contact">Contact us</a>
+    <a class="button" href="/contact/">Talk to us</a>
   </section>
 </Layout>

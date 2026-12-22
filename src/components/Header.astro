@@ -2,11 +2,17 @@
 import LogoMark from './LogoMark.astro';
 import { NAV } from '../data/site';
 
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
-const current = (href: string) => (href === path ? 'page' : undefined);
+interface Props {
+  /** The page starts under the water, so the header text is light from the first paint. */
+  underwater?: boolean;
+}
+
+const { underwater = false } = Astro.props;
+const trim = (path: string) => path.replace(/(.)\/$/, '$1');
+const current = (href: string) => (trim(href) === trim(Astro.url.pathname) ? 'page' : undefined);
 ---
 
-<header class="header at-top" data-header>
+<header class:list={['header', 'at-top', { 'on-water': underwater }]} data-header>
   <a class="brand" href="/" aria-label="HilBar home"><LogoMark /><span>HILBAR</span></a>
   <nav aria-label="Main">
     <ul>
@@ -16,7 +22,7 @@ const current = (href: string) => (href === path ? 'page' : undefined);
   <button class="motion" type="button" data-motion aria-pressed="false" aria-label="Pause motion" title="Pause motion" hidden>
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="play" d="M8 5l11 7-11 7z" /></svg>
   </button>
-  <a class="button" href="/contact" aria-current={current('/contact')}>Contact us</a>
+  <a class="button" href="/contact/" aria-current={current('/contact/')}>Talk to us</a>
   <button class="plain menu-open" type="button" aria-haspopup="dialog" data-menu-open>Menu</button>
 </header>
 
@@ -27,7 +33,7 @@ const current = (href: string) => (href === path ? 'page' : undefined);
       {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
     </ul>
   </nav>
-  <a class="button" href="/contact">Contact us</a>
+  <a class="button" href="/contact/">Talk to us</a>
 </dialog>
 
 <script>

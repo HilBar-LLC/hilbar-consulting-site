@@ -1,17 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { EMAIL } from '../data/site';
 
 const cam = JSON.stringify([{ at: 0, waterline: true, h: 5.6, x: 0.76, eye: 0.3, mobile: { h: 8, x: 0.6, dim: 0.5, line: -3 } }]);
 ---
 
-<Layout title="Message received | HilBar" description="Your message reached HilBar." waterline={56} index={false}>
+<Layout title="Message received | HilBar" description="Your message reached HilBar. We'll reply within 24 hours." waterline={56} index={false}>
   <div class="message">
     <section class="page-hero" data-cam={cam}>
-      <h1>Got it.</h1>
+      <h1>Message <br />received.</h1>
     </section>
     <div class="message-body">
-      <p>Thanks for writing. We'll reply within 24 hours.</p>
-      <a class="button" href="/">Go to the home page</a>
+      <p>
+        Thanks for writing. We'll reply within 24 hours to set up a <span class="keep">45-minute</span> call.
+        If you don't hear from us, or want to add something, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+      </p>
+      <a class="button" href="/#results">See a past project</a>
     </div>
   </div>
 </Layout>
