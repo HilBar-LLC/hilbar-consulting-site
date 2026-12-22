@@ -14,7 +14,7 @@ const CRACK = [
 // The crack continues under the water, down the ice, and out of the keel.
 const THREAD: [number, number][] = [
   [-0.24, 0], [0.5, -1.1], [-0.5, -2], [0.12, -3.2], [-0.35, -4.1], [0.4, -5.3],
-  [-0.12, -6.4], [0.16, -7.7], [0.05, -9.8], [0.05, -18],
+  [-0.12, -6.4], [0.16, -7.7], [0.05, -9.8], [0.05, -14.15],
 ];
 
 // Each level: height, left edge, right edge.
@@ -42,41 +42,79 @@ function random(a: number, b: number, c: number): number {
   return s - Math.floor(s);
 }
 
-/** Large flat facets. The shader adds the fine surface detail. */
+type Point = [number, number, number];
+
+/** Moves the middle of an edge, so that large facets break into smaller ones. */
+function midpoint(a: Point, b: Point): Point {
+  const p = a.map((v, k) => (v + b[k]) / 2) as Point;
+  const key = p.map((v) => Math.round(v * 1000) / 100) as Point;
+  const onSilhouette = Math.abs(a[2]) < 0.01 && Math.abs(b[2]) < 0.01;
+  const amount = p[1] > -0.1 ? 0.07 : 0.2;
+  const push = onSilhouette ? 0 : (random(...key) - 0.62) * amount;
+  const length = Math.hypot(p[0], p[2]) || 1;
+  return [p[0] + (p[0] / length) * push, p[1], p[2] + (p[2] / length) * push];
+}
+
+/**
+ * Returns separate triangles. Each vertex holds a position, a smooth normal, and
+ * the distance to each edge. The shader uses the last two to round the edges.
+ */
 export function bergMesh() {
-  const rows = LEVELS.length;
-  const vertices = new Float32Array(rows * COLUMNS * 3);
-  LEVELS.forEach(([y, left, right], row) => {
+  const last = LEVELS.length - 1;
+  const rings = LEVELS.map(([y, left, right], row) => {
     const half = (right - left) / 2;
-    const submerged = y < -0.1 && row < rows - 1;
-    for (let i = 0; i < COLUMNS; i++) {
-      const onSilhouette = i % (COLUMNS / 2) === 0;
-      const spread = onSilhouette ? 0 : 1;
+    const submerged = y < -0.1 && row < last;
+    return Array.from({ length: COLUMNS }, (_, i): Point => {
+      const spread = i % (COLUMNS / 2) === 0 ? 0 : 1;
       const angle = ((i + spread * (random(i, row, 1) - 0.5) * 0.9) / COLUMNS) * Math.PI * 2;
-      const radius = 1 + spread * (random(i, row, 2) * 0.34 - 0.2);
-      vertices.set(
-        [
-          (left + right) / 2 + half * Math.cos(angle) * radius,
-          y + (submerged ? spread * (random(i, row, 3) - 0.5) * 0.75 : 0),
-          half * 0.78 * Math.sin(angle) * radius,
-        ],
-        (row * COLUMNS + i) * 3,
-      );
+      // Above the water, no point can go outside the logo outline.
+      const radius = 1 + spread * (submerged ? random(i, row, 2) * 0.34 - 0.2 : random(i, row, 2) * -0.16);
+      return [
+        (left + right) / 2 + half * Math.cos(angle) * radius,
+        y + (submerged ? spread * (random(i, row, 3) - 0.5) * 0.75 : 0),
+        half * 0.78 * Math.sin(angle) * radius,
+      ];
+    });
+  });
+
+  const triangles: Point[][] = [];
+  const split = (a: Point, b: Point, c: Point) => {
+    const [ab, bc, ca] = [midpoint(a, b), midpoint(b, c), midpoint(c, a)];
+    triangles.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]);
+  };
+  for (let row = 0; row < last; row++) {
+    for (let i = 0; i < COLUMNS; i++) {
+      const next = (i + 1) % COLUMNS;
+      const [a, b, c, d] = [rings[row][i], rings[row][next], rings[row + 1][i], rings[row + 1][next]];
+      // Alternate the diagonal so that the facets do not line up.
+      if (random(i, row, 4) > 0.5) { split(a, b, c); split(b, d, c); }
+      else { split(a, b, d); split(a, d, c); }
+    }
+  }
+
+  const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a: Point, b: Point): Point => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const key = (p: Point) => p.map((v) => v.toFixed(3)).join();
+  const normals = new Map<string, Point>();
+  const faces = triangles.map(([a, b, c]) => cross(minus(c, a), minus(b, a)));
+  triangles.forEach((points, i) => {
+    for (const p of points) {
+      const sum = normals.get(key(p)) ?? [0, 0, 0];
+      normals.set(key(p), sum.map((v, k) => v + faces[i][k]) as Point);
     }
   });
 
-  const indices: number[] = [];
-  for (let row = 0; row < rows - 1; row++) {
-    for (let i = 0; i < COLUMNS; i++) {
-      const a = row * COLUMNS + i;
-      const b = row * COLUMNS + ((i + 1) % COLUMNS);
-      const [c, d] = [a + COLUMNS, b + COLUMNS];
-      // Alternate the diagonal so that the facets do not line up.
-      if (random(i, row, 4) > 0.5) indices.push(a, b, c, b, d, c);
-      else indices.push(a, b, d, a, d, c);
-    }
-  }
-  return { vertices, indices: new Uint16Array(indices) };
+  const out: number[] = [];
+  triangles.forEach((points, i) => {
+    const area = Math.hypot(...faces[i]);
+    points.forEach((p, corner) => {
+      const opposite = Math.hypot(...minus(points[(corner + 1) % 3], points[(corner + 2) % 3])) || 1;
+      const edge = [0, 0, 0];
+      edge[corner] = area / opposite;
+      out.push(...p, ...normals.get(key(p))!, ...edge);
+    });
+  });
+  return new Float32Array(out);
 }
 
 /** Triangles for a polyline. Each vertex holds x, y, and progress along the line. */

@@ -56,6 +56,10 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="An iceberg shaped like the HilBar logo, with the words: AI is the tip. We build the rest." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // The canvas must have a size before the scene starts.
+      if (window.WebGL2RenderingContext) document.documentElement.className = 'gl';
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

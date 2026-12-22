@@ -24,6 +24,8 @@ interface Stop {
   waterline?: boolean;
   track?: boolean;
   mobile?: Partial<Stop>;
+  /** For landscape phones. Applies after `mobile`. */
+  short?: Partial<Stop>;
 }
 interface View {
   y: number;
@@ -32,6 +34,8 @@ interface View {
   eye: number;
   dim: number;
   line: number;
+  /** Opacity of the coral line under the water. */
+  ink: number;
 }
 interface Key extends View {
   scroll: number;
@@ -41,7 +45,12 @@ interface Key extends View {
 const TAN = 0.25;
 const GLASS = 2.6;
 const MOBILE = window.matchMedia('(max-width: 60rem)');
+const SHORT = window.matchMedia('(max-height: 34rem)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+const KEEL = -9.8;
+const BERG_STRIDE = 9;
+const IDLE_AFTER = 4000;
+const MIN_QUALITY = 0.6;
 const PAUSE_KEY = 'hilbar-motion-paused';
 
 const distance = (h: number) => h / (2 * TAN);
@@ -59,7 +68,7 @@ function start(canvas: HTMLCanvasElement): boolean {
       gl!.compileShader(shader);
       gl!.attachShader(p, shader);
     }
-    gl!.bindAttribLocation(p, 0, 'aPos');
+    ['aPos', 'aNormal', 'aEdge'].forEach((name, i) => gl!.bindAttribLocation(p, i, name));
     gl!.linkProgram(p);
     if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) {
       const logs = gl!.getAttachedShaders(p)!.map((s) => gl!.getShaderInfoLog(s)).join('\n');
@@ -79,16 +88,15 @@ function start(canvas: HTMLCanvasElement): boolean {
     };
   }
 
-  function mesh(data: Float32Array, indices?: Uint16Array) {
+  /** Each attribute has 3 floats. */
+  function mesh(data: Float32Array, stride = 3) {
     const vao = gl!.createVertexArray();
     gl!.bindVertexArray(vao);
     gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
     gl!.bufferData(gl!.ARRAY_BUFFER, data, gl!.STATIC_DRAW);
-    gl!.enableVertexAttribArray(0);
-    gl!.vertexAttribPointer(0, 3, gl!.FLOAT, false, 0, 0);
-    if (indices) {
-      gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, gl!.createBuffer());
-      gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, indices, gl!.STATIC_DRAW);
+    for (let i = 0; i < stride / 3; i++) {
+      gl!.enableVertexAttribArray(i);
+      gl!.vertexAttribPointer(i, 3, gl!.FLOAT, false, stride * 4, i * 12);
     }
     return vao;
   }
@@ -100,28 +108,35 @@ function start(canvas: HTMLCanvasElement): boolean {
 
   const empty = gl.createVertexArray();
   const bergData = bergMesh();
-  const berg = mesh(bergData.vertices, bergData.indices);
+  const berg = mesh(bergData, BERG_STRIDE);
   const lineData = lineMesh();
   const lines = mesh(lineData.data);
   const SNOW = 280;
   const flakes = mesh(Float32Array.from({ length: SNOW * 3 }, () => Math.random()));
 
   const header = document.querySelector<HTMLElement>('[data-header]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-motion]');
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-motion]')];
   const sections = [...document.querySelectorAll<HTMLElement>('[data-cam]')];
   const stage = document.querySelector<HTMLElement>('[data-stage]');
   const anchors = [...document.querySelectorAll<HTMLElement>('[data-anchor]')];
 
+  // Page layout uses svh. The canvas uses lvh. On phones the two are different.
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:100svh';
+  document.body.append(probe);
+
   let keys: Key[] = [];
   let width = 0;
   let height = 0;
+  let small = 0;
   let quality = 1;
   let view: View | null = null;
   let time = 4;
   let last = 0;
-  let turn = -0.12;
+  let turn = 0;
   let pointer = 0;
-  let slow = 0;
+  let lastInput = 0;
+  let skip = false;
   let frame = 0;
   let paused = REDUCED.matches || localStorage.getItem(PAUSE_KEY) === '1';
   let intro = paused ? 1 : 0;
@@ -130,6 +145,7 @@ function start(canvas: HTMLCanvasElement): boolean {
     width = window.innerWidth;
     // The canvas is taller than the visible area when mobile browser bars show.
     height = canvas.clientHeight;
+    small = probe.clientHeight;
     const scale = Math.min(window.devicePixelRatio || 1, 1.75) * quality;
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(height * scale);
@@ -139,19 +155,19 @@ function start(canvas: HTMLCanvasElement): boolean {
       const box = section.getBoundingClientRect();
       const top = box.top + window.scrollY;
       for (const raw of JSON.parse(section.dataset.cam!) as Stop[]) {
-        const stop = MOBILE.matches ? { ...raw, ...raw.mobile } : raw;
+        const stop = { ...raw, ...(MOBILE.matches && raw.mobile), ...(SHORT.matches && raw.short) };
         const offset = stop.at === 'mid' ? (box.height - height) / 2 : stop.at * height;
         const scroll = Math.max(0, top + offset);
         const previous = keys.at(-1);
         let y = stop.y ?? 0;
         if (stop.waterline) {
           const waterline = Number(getComputedStyle(section).getPropertyValue('--wl')) / 100;
-          y = (waterline - 0.5) * glassHeight(stop.h);
+          y = ((waterline * small) / height - 0.5) * glassHeight(stop.h);
         } else if (stop.track && previous) {
           y = previous.y - ((scroll - previous.scroll) / height) * glassHeight(stop.h);
         }
         keys.push({
-          scroll, y, h: stop.h, x: stop.x, dim: stop.dim ?? 0, line: stop.line ?? 0.12,
+          scroll, y, h: stop.h, x: stop.x, dim: stop.dim ?? 0, line: stop.line ?? 0.12, ink: 1,
           eye: stop.eye ?? y + 0.3,
           linear: Boolean(stop.track),
         });
@@ -166,8 +182,11 @@ function start(canvas: HTMLCanvasElement): boolean {
     const [a, b] = [keys[next - 1], keys[next]];
     let t = (scroll - a.scroll) / (b.scroll - a.scroll);
     if (!b.linear) t = t * t * (3 - 2 * t);
+    // While the ice changes sides, it crosses the text. Hide the line and dim the ice.
+    const crossing = Math.abs(b.x - a.x) > 0.1 ? 1 - Math.abs(2 * t - 1) : 0;
+    const ink = Math.max(0, 1 - crossing * 5);
     const mix = (k: keyof View) => a[k] + (b[k] - a[k]) * t;
-    return { y: mix('y'), h: mix('h'), x: mix('x'), eye: mix('eye'), dim: mix('dim'), line: mix('line') };
+    return { y: mix('y'), h: mix('h'), x: mix('x'), eye: mix('eye'), dim: Math.min(0.8, mix('dim') + crossing * 0.45), line: mix('line'), ink };
   }
 
   function draw() {
@@ -199,21 +218,20 @@ function start(canvas: HTMLCanvasElement): boolean {
     gl!.bindVertexArray(berg);
     const waterlineY = toScreen(0, 0, GLASS)[1];
     gl!.enable(gl!.DEPTH_TEST);
-    if (waterlineY > 0 && v.eye > 0) {
+    const drawIce = (mirror: number, dim: number) => {
       gl!.clear(gl!.DEPTH_BUFFER_BIT);
-      ice.use({ ...camera, uTurn: turn, uX: x, uMirror: -1, uDim: 0 });
-      gl!.drawElements(gl!.TRIANGLES, bergData.indices.length, gl!.UNSIGNED_SHORT, 0);
-    }
-    gl!.clear(gl!.DEPTH_BUFFER_BIT);
-    ice.use({ ...camera, uTurn: turn, uX: x, uMirror: 1, uDim: v.dim });
-    gl!.drawElements(gl!.TRIANGLES, bergData.indices.length, gl!.UNSIGNED_SHORT, 0);
+      ice.use({ ...camera, uTurn: turn, uX: x, uMirror: mirror, uDim: dim });
+      gl!.drawArrays(gl!.TRIANGLES, 0, bergData.length / BERG_STRIDE);
+    };
+    if (waterlineY > 0 && v.eye > 0) drawIce(-1, 0);
+    if (toScreen(0, KEEL, 0)[1] > 0) drawIce(1, v.dim);
     gl!.disable(gl!.DEPTH_TEST);
 
     gl!.bindVertexArray(lines);
-    line.use({ ...camera, uTurn: turn, uX: x, uReach: intro * 1.02, uSoft: 0.01 });
+    line.use({ ...camera, uTurn: turn, uX: x, uReach: intro * 1.02, uSoft: 0.01, uAlpha: 1 });
     gl!.drawArrays(gl!.TRIANGLES, 0, lineData.logoCount);
     const reach = Math.max(0, intro * 2 - 1) * Math.max(0, -v.y + v.h * v.line);
-    line.use({ ...camera, uTurn: turn, uX: x, uReach: reach, uSoft: 0.12 });
+    line.use({ ...camera, uTurn: turn, uX: x, uReach: reach, uSoft: 0.12, uAlpha: v.ink });
     gl!.drawArrays(gl!.TRIANGLES, lineData.logoCount, lineData.threadCount);
 
     gl!.bindVertexArray(flakes);
@@ -229,12 +247,44 @@ function start(canvas: HTMLCanvasElement): boolean {
     }
     if (stage) {
       const box = stage.getBoundingClientRect();
-      stage.classList.toggle('is-open', -box.top > height * 0.5);
+      const at = -box.top / small;
+      stage.classList.toggle('is-open', SHORT.matches || (at > 0.3 && at < 1.0));
     }
+  }
+
+  // Lower the resolution only while that makes frames faster. Some devices limit
+  // the frame rate, and a lower resolution does not help them.
+  let samples: number[] = [];
+  let before = 0;
+  let settled = false;
+  function adapt(dt: number) {
+    if (settled) return;
+    samples.push(dt);
+    if (samples.length < 45) return;
+    const typical = samples.sort((a, b) => a - b)[22];
+    samples = [];
+    if (before && typical > before * 0.9) {
+      quality = Math.min(1, quality / 0.8);
+      settled = true;
+    } else if (typical > 0.024 && quality * 0.8 >= MIN_QUALITY) {
+      before = typical;
+      quality *= 0.8;
+    } else {
+      settled = quality < 1;
+      return;
+    }
+    measure();
   }
 
   function tick(now: number) {
     frame = 0;
+    // Without input, draw every second frame.
+    const idle = now - lastInput > IDLE_AFTER;
+    skip = idle && !skip;
+    if (skip && !paused && view) {
+      request();
+      return;
+    }
     const dt = Math.min((now - last) / 1000 || 0, 0.1);
     last = now;
     const goal = target(window.scrollY);
@@ -243,18 +293,13 @@ function start(canvas: HTMLCanvasElement): boolean {
     } else {
       time += dt;
       intro = Math.min(1, intro + dt / 2.4);
-      turn += (-0.12 + pointer * 0.16 + Math.sin(time * 0.16) * 0.05 - turn) * Math.min(1, dt * 2.5);
+      turn += (pointer * 0.07 + Math.sin(time * 0.16) * 0.03 - turn) * Math.min(1, dt * 2.5);
       // While the waterline cuts the headline, the camera must match the page exactly.
       const locked = keys[1]?.linear && window.scrollY < keys[1].scroll;
       const follow = locked ? 1 : 1 - Math.exp(-dt * 9);
-      for (const k of ['y', 'h', 'x', 'eye', 'dim', 'line'] as const) view[k] += (goal[k] - view[k]) * follow;
+      for (const k of ['y', 'h', 'x', 'eye', 'dim', 'line', 'ink'] as const) view[k] += (goal[k] - view[k]) * follow;
 
-      slow = dt > 0.028 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 45 && quality > 0.45) {
-        quality *= 0.75;
-        slow = 0;
-        measure();
-      }
+      if (!idle) adapt(dt);
     }
     draw();
     if (!paused) request();
@@ -266,23 +311,32 @@ function start(canvas: HTMLCanvasElement): boolean {
 
   function showPaused() {
     document.documentElement.classList.toggle('motion-paused', paused);
-    if (!toggle) return;
-    toggle.hidden = false;
-    toggle.setAttribute('aria-pressed', String(paused));
+    for (const toggle of toggles) {
+      toggle.hidden = false;
+      toggle.setAttribute('aria-pressed', String(paused));
+    }
   }
 
-  toggle?.addEventListener('click', () => {
-    paused = !paused;
-    localStorage.setItem(PAUSE_KEY, paused ? '1' : '0');
-    intro = paused ? 1 : intro;
-    showPaused();
-    request();
-  });
-  window.addEventListener('scroll', request, { passive: true });
-  window.addEventListener('pointermove', (e) => { pointer = (e.clientX / width) * 2 - 1; }, { passive: true });
+  for (const toggle of toggles) {
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      localStorage.setItem(PAUSE_KEY, paused ? '1' : '0');
+      if (paused) intro = 1;
+      showPaused();
+      request();
+    });
+  }
+  const onInput = () => { lastInput = performance.now(); request(); };
+  window.addEventListener('scroll', onInput, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    pointer = (e.clientX / width) * 2 - 1;
+    lastInput = performance.now();
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => { last = performance.now(); request(); });
   canvas.addEventListener('webglcontextlost', () => document.documentElement.classList.replace('gl', 'no-gl'));
-  new ResizeObserver(() => { measure(); request(); }).observe(document.body);
+  const resized = new ResizeObserver(() => { settled = false; before = 0; samples = []; measure(); request(); });
+  resized.observe(document.body);
+  resized.observe(canvas);
 
   showPaused();
   measure();
@@ -292,9 +346,7 @@ function start(canvas: HTMLCanvasElement): boolean {
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-berg]');
 if (canvas) {
-  // Show the canvas first. A hidden canvas has no size to measure.
   const root = document.documentElement.classList;
-  root.replace('no-gl', 'gl');
   try {
     if (!start(canvas)) root.replace('gl', 'no-gl');
   } catch (error) {

@@ -22,11 +22,11 @@ One WebGL canvas is behind each page. It uses no libraries.
 
 Each section sets its camera position in a `data-cam` attribute. The `Stop` type in `berg.ts` describes the values.
 
-The scene stops when the visitor selects "Pause motion" or asks the system for reduced motion. If WebGL is not available, the page shows a gradient.
+The scene stops when the visitor selects "Pause motion" or asks the system for reduced motion. If WebGL is not available, the page shows the still images `public/still-hero.webp` and `public/still-berg.webp`. Make new still images when you change the hero or the diagram.
 
 ## Contact form
 
-The form sends each message to the endpoint in `PUBLIC_CONTACT_ENDPOINT`. If the endpoint is not set, or if it fails, the form sends the message to Formspree.
+The form sends each message to the endpoint in `PUBLIC_CONTACT_ENDPOINT`. If the endpoint is not set, or if it has a server or network failure, the form sends the message to Formspree. Each message has a reference. If two messages have the same reference, they are copies.
 
 The endpoint is a Cloudflare Worker in `worker/`. It uses Microsoft Graph to send mail from `info@hilbar.llc` to `info@hilbar.llc`. The mail stays in the Microsoft 365 tenant. The visitor's address is the reply-to address.
 

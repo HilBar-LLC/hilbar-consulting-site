@@ -8,6 +8,7 @@ const FIELDS = {
   challenge: { label: 'Topic', max: 80, required: true },
   objectives: { label: 'Message', max: 5000, required: true },
   timeline: { label: 'Timeline', max: 80 },
+  reference: { label: 'Reference', max: 40 },
 };
 const MAX_BODY = 32_000;
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

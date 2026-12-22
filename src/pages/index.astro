@@ -12,6 +12,9 @@ const layers = [
   { y: -8, name: 'People', text: 'Coaching, training, and new ways to work.' },
 ];
 
+// Where each label sits on the still image, for browsers without WebGL.
+const fallback = (y: number) => `${((0.5 - (y + 3.5) / 13.2) * 100).toFixed(1)}%`;
+
 const fields = [
   { key: 'quantity', label: 'Quantity', value: '500' },
   { key: 'product', label: 'Product', value: 'Tumbler' },
@@ -28,8 +31,8 @@ const fields = [
   <section
     class="hero"
     data-cam={cam(
-      { at: 0, waterline: true, h: 6.2, x: 0.74, eye: 0.5, line: 0.16, mobile: { h: 8.4, x: 0.54, dim: 0.12, line: -3 } },
-      { at: 0.7, track: true, h: 6.2, x: 0.74, mobile: { h: 8.4, x: 0.54, dim: 0.12, line: -3 } },
+      { at: 0, waterline: true, h: 6.2, x: 0.74, eye: 0.3, line: 0.16, mobile: { h: 8.4, x: 0.54, dim: 0.48, line: -3 }, short: { h: 6.6, x: 0.8 } },
+      { at: 0.7, track: true, h: 6.2, x: 0.74, mobile: { h: 8.4, x: 0.54, dim: 0.48, line: -3 }, short: { h: 6.6, x: 0.8 } },
     )}
   >
     <h1 class="hero-title">
@@ -42,8 +45,8 @@ const fields = [
         your people ready to use it.
       </p>
       <div class="actions">
-        <a class="button" href="/contact">Start a conversation</a>
-        <a href="#below">See what's below</a>
+        <a class="button" href="/contact">Contact us</a>
+        <a href="#results">See how we cut manual order processing by 75%</a>
       </div>
     </div>
   </section>
@@ -53,22 +56,21 @@ const fields = [
     id="below"
     data-stage
     data-cam={cam(
-      { at: 0, y: -4.2, h: 6, x: 0.6, mobile: { h: 8, x: 0.52, dim: 0.15, line: -3 } },
-      { at: 0.65, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 } },
-      { at: 1.7, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 } },
+      { at: 0.4, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, short: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.6 } },
+      { at: 1, y: -3.5, h: 13.2, x: 0.53, eye: 0.6, mobile: { y: -4.6, h: 15.5, x: 0.62, dim: 0.42, line: -3 }, short: { y: -5, h: 9, x: 0.9, eye: -4.7, dim: 0.6 } },
     )}
   >
     <div class="stage-view">
       <div class="stage-copy">
         <h2>The demo is the part that floats.</h2>
         <p>
-          A model that answers one question well is easy to show. The work that makes it useful to your
-          business sits underneath. That's the work we do.
+          A model that answers one question well is easy to show. Making it useful to your business
+          takes five more kinds of work. We do all of them.
         </p>
       </div>
       <ul class="layers">
         {layers.map(({ y, name, text, above }, i) => (
-          <li class:list={{ above }} data-anchor={y} style={`--i: ${i}`}>
+          <li class:list={{ above }} data-anchor={y} style={`--i: ${i}; --fallback: ${fallback(y)}`}>
             <strong>{name}</strong>{text}
           </li>
         ))}
@@ -76,77 +78,10 @@ const fields = [
     </div>
   </section>
 
-  <div id="services">
-    <section
-      class="chapter"
-      id="ai-solutions-section"
-      data-cam={cam({ at: 'mid', y: -3, h: 5.2, x: 0.8, mobile: { y: -5, h: 9, x: 0.8, dim: 0.62, line: -3 } })}
-    >
-      <p class="kicker">AI strategy</p>
-      <h2 class="title press" style="--size: clamp(3rem, 6.4vw, 7rem); --stretch: 104%; --size-small: 14.5vw">
-        Decide what<br />to build.
-      </h2>
-      <p class="lead">
-        We find the problems worth solving with AI, put them in order, and set the rules for how the
-        results get used.
-      </p>
-      <ul class="ledger">
-        <li>AI roadmap</li>
-        <li>Machine learning implementation</li>
-        <li>Change management</li>
-        <li>AI governance and ethics</li>
-      </ul>
-    </section>
-
-    <section
-      class="chapter right"
-      id="software-solutions-section"
-      data-cam={cam({ at: 'mid', y: -4.1, h: 5.2, x: 0.2, mobile: { h: 9, x: 0.2, dim: 0.62, line: -3 } })}
-    >
-      <p class="kicker">Full stack software</p>
-      <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.4rem); --stretch: 88%; --size-small: 17vw">
-        Build it<br />properly.
-      </h2>
-      <p class="lead">
-        We write the web and mobile apps, the APIs, and the cloud infrastructure underneath, from first
-        prototype to the platform your company runs on.
-      </p>
-      <ul class="ledger">
-        <li>Custom web and mobile apps</li>
-        <li>Cloud architecture and DevOps</li>
-        <li>API design and integration</li>
-        <li>Database design and optimization</li>
-      </ul>
-      <p class="quiet">React, Next.js, TypeScript, Node.js, Python, and Go, on AWS, Google Cloud, or Azure.</p>
-    </section>
-
-    <section
-      class="chapter"
-      id="hr-solutions-section"
-      data-cam={cam({ at: 'mid', y: -6, h: 5.2, x: 0.8, mobile: { h: 9, x: 0.8, dim: 0.62, line: -3 } })}
-    >
-      <p class="kicker">HR and leadership</p>
-      <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.4rem); --stretch: 74%; --size-small: 19vw">
-        Get people<br />using it.
-      </h2>
-      <p class="lead">
-        AI changes how people are hired, measured, and led. We build the HR tools, and we coach the
-        leaders who have to make them work.
-      </p>
-      <ul class="ledger">
-        <li>AI-assisted hiring</li>
-        <li>Retention models</li>
-        <li>Performance analytics</li>
-        <li>Personal learning paths</li>
-        <li>Executive coaching</li>
-      </ul>
-    </section>
-  </div>
-
   <section
-    class="chapter wide"
+    class="chapter wide brief"
     id="results"
-    data-cam={cam({ at: 0, y: -8, h: 6.5, x: 0.94, dim: 0.35, mobile: { x: 0.978, dim: 0.7 } }, { at: 'mid', y: -9.4, h: 7, x: 0.978, dim: 0.4, mobile: { dim: 0.7 } })}
+    data-cam={cam({ at: 0, y: -2.9, h: 5.2, x: 0.98, dim: 0.5, line: -3, mobile: { y: -5, h: 9, dim: 0.72 } }, { at: 'mid', y: -3.3, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.4, h: 9, dim: 0.72 } }, { at: 0.62, y: -3.4, h: 5.2, x: 0.98, dim: 0.68, line: -3, mobile: { y: -5.5, h: 9, dim: 0.72 } })}
   >
     <div class="result">
       <p class="figure-number" aria-hidden="true">75%</p>
@@ -183,10 +118,45 @@ const fields = [
     </div>
   </section>
 
+  <div id="services">
+    <section class="chapter" id="ai-solutions-section" data-cam={cam({ at: 'mid', y: -3.6, h: 5.2, x: 0.8, mobile: { y: -5.6, h: 9, dim: 0.62, line: -3 } })}>
+      <p class="kicker">AI strategy</p>
+      <h2 class="title press" style="--size: clamp(3rem, 6.4vw, 7rem); --stretch: 104%; --size-small: 14.5vw">Decide what<br />to build.</h2>
+      <p class="lead">We find the problems worth solving with AI, put them in order, and set the rules for how the results get used.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>A written roadmap that shows the expected return.</p>
+      </div>
+      <p class="quiet">Also: machine learning implementation, change management, and AI governance.</p>
+    </section>
+
+    <section class="chapter right" id="software-solutions-section" data-cam={cam({ at: 'mid', y: -5.3, h: 5.2, x: 0.2, mobile: { y: -6.6, h: 9, dim: 0.62, line: -3 } })}>
+      <p class="kicker">Full stack software</p>
+      <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.4rem); --stretch: 86%; --size-small: 17vw">Build the<br />software.</h2>
+      <p class="lead">We write the web and mobile apps, the APIs, the databases, and the cloud setup, from the first prototype to the platform your company runs on.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>A working proof of concept in 4 to 6 weeks, measured against numbers we agree on first.</p>
+      </div>
+      <p class="quiet">We work in React, Next.js, TypeScript, Node.js, Python, and Go, on AWS, Google Cloud, or Azure.</p>
+    </section>
+
+    <section class="chapter" id="hr-solutions-section" data-cam={cam({ at: 'mid', y: -7.1, h: 5.2, x: 0.8, mobile: { y: -7.8, h: 9, dim: 0.62, line: -3 } })}>
+      <p class="kicker">HR and leadership</p>
+      <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.4rem); --stretch: 74%; --size-small: 19vw">Get people<br />using it.</h2>
+      <p class="lead">AI changes how people are hired, measured, and led. We build the HR tools, and we coach the leaders who have to make them work.</p>
+      <div class="gets">
+        <h3>What you get</h3>
+        <p>Leaders coached and teams trained while the software is being built.</p>
+      </div>
+      <p class="quiet">HR tools we build: AI-assisted hiring, retention models, performance analytics, and personal learning paths.</p>
+    </section>
+  </div>
+
   <section
-    class="chapter wide"
+    class="chapter wide brief"
     id="process"
-    data-cam={cam({ at: 'mid', y: -11.6, h: 7, x: 0.978 })}
+    data-cam={cam({ at: 'mid', y: -9, h: 7, x: 0.978, mobile: { line: -3 } })}
   >
     <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.5rem); --stretch: 66%; --size-small: 19vw">How a project runs.</h2>
     <ol class="steps">
@@ -205,20 +175,23 @@ const fields = [
     </ol>
   </section>
 
-  <section class="chapter" id="why-hilbar-section" data-cam={cam({ at: 'mid', y: -13.4, h: 7, x: 0.72, mobile: { x: 0.978 } })}>
-    <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.6rem); --stretch: 64%; --size-small: 18vw">Engineers and<br />a CHRO.</h2>
+  <section class="chapter brief" id="why-hilbar-section" data-cam={cam({ at: 'mid', y: -10.6, h: 7, x: 0.95, mobile: { line: -3 } })}>
+    <h2 class="title press" style="--size: clamp(3rem, 7.6vw, 8.6rem); --stretch: 66%; --size-small: 18vw">Engineers and<br />a CHRO.</h2>
     <p class="lead">
-      Most firms bring the technology or the business strategy. Our founding team brings both: more than
-      10 years in software engineering, data science, and machine learning, and a chief HR officer who works in
-      organizational psychology, talent development, and executive coaching.
+      Our founding team has more than 10 years in software engineering, data science, and machine
+      learning. It also has a chief HR officer who works in organizational psychology, talent
+      development, and executive coaching.
     </p>
     <p class="lead"><a href="/about">More about HilBar</a></p>
   </section>
 
-  <section class="closing" id="final-cta-section" data-cam={cam({ at: 0.3, y: -15.5, h: 7, x: 0.5, line: -0.12 }, { at: 0.42, y: -15.5, h: 7, x: 0.5, line: -0.43 })}>
-    <h2 class="title">What's under yours?</h2>
-    <p class="lead">Tell us what you want AI to do for your business. We'll reply within 24 hours.</p>
-    <a class="button" href="/contact">Start a conversation</a>
+  <section class="closing" id="final-cta-section" data-cam={cam({ at: 0, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
+    <h2 class="title">Tell us what you want AI to do.</h2>
+    <p class="lead">
+      We reply within 24 hours. Next is a 45-minute call, then a proposal with the timeline, the cost,
+      and the expected return.
+    </p>
+    <a class="button" href="/contact">Contact us</a>
   </section>
 </Layout>
 

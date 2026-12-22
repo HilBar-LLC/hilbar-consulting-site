@@ -2,10 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 
 const cam = (...stops: object[]) => JSON.stringify(stops);
-const capabilities = [
-  { name: 'AI strategy and architecture', items: ['AI roadmaps and model selection', 'Machine learning operations', 'Large language model integration', 'AI governance and ethics'] },
-  { name: 'Software and automation', items: ['Custom web and mobile apps', 'Process mining and optimization', 'Process automation', 'Legacy system modernization'] },
-  { name: 'People and leadership', items: ['Executive coaching', 'AI training for teams', 'Talent and HR analytics', 'Change management'] },
+const services = [
+  { name: 'AI strategy', href: '/#ai-solutions-section', text: 'Choose the problems, plan the work, and set the rules for AI.' },
+  { name: 'Full stack software', href: '/#software-solutions-section', text: 'Web and mobile apps, automation, and updates to older systems.' },
+  { name: 'HR and leadership', href: '/#hr-solutions-section', text: 'HR tools, executive coaching, and AI training for teams.' },
 ];
 ---
 
@@ -14,11 +14,11 @@ const capabilities = [
   description="HilBar pairs software and machine learning engineers with a CHRO, so the technology works and people use it. Founded in 2023, remote-first, worldwide."
   waterline={-1}
 >
-  <section class="deep-hero" data-cam={cam({ at: 0, y: -3.2, h: 6, x: 0.78, mobile: { y: -5, h: 9, x: 0.7, dim: 0.35, line: -0.1 } })}>
-    <h1>We work under the waterline.</h1>
+  <section class="deep-hero" data-cam={cam({ at: 0, y: -3.2, h: 6, x: 0.86, dim: 0.1, line: -3, mobile: { y: -5, h: 9, x: 0.7, dim: 0.35, line: -3 } })}>
+    <h1>We take AI past the demo.</h1>
     <p class="lead">
-      HilBar started in 2023. We take AI projects past the demo: the strategy, the software, and the
-      people who have to use it.
+      HilBar started in 2023. We plan AI projects, build the software, and prepare the people who will
+      use it.
     </p>
   </section>
 
@@ -35,21 +35,19 @@ const capabilities = [
     <p class="quiet">We're remote-first and work with clients worldwide.</p>
   </section>
 
-  <section class="chapter wide" data-cam={cam({ at: 'mid', y: -8.6, h: 7, x: 0.978, dim: 0.35, mobile: { dim: 0.65 } })}>
+  <section class="chapter wide brief" data-cam={cam({ at: 'mid', y: -9, h: 7, x: 0.978, dim: 0.2, mobile: { dim: 0.65, line: -3 } })}>
     <h2 class="title press" style="--size: clamp(3rem, 8.4vw, 9.5rem); --stretch: 70%; --size-small: 19vw">What we do.</h2>
-    <ul class="cards">
-      {capabilities.map(({ name, items }) => (
-        <li>
-          <h3>{name}</h3>
-          <ul>{items.map((item) => <li>{item}</li>)}</ul>
-        </li>
-      ))}
+    <ul class="links">
+      {services.map(({ name, href, text }) => <li><a href={href}><strong>{name}</strong>{text}</a></li>)}
     </ul>
   </section>
 
-  <section class="closing" data-cam={cam({ at: 0.3, y: -14, h: 7, x: 0.5, line: -0.12 }, { at: 0.42, y: -14, h: 7, x: 0.5, line: -0.43 })}>
-    <h2 class="title">Talk to us.</h2>
-    <p class="lead">Tell us what you want AI to do for your business. We'll reply within 24 hours.</p>
-    <a class="button" href="/contact">Start a conversation</a>
+  <section class="closing" data-cam={cam({ at: 0, y: -12.3, h: 7, x: 0.82, line: 1, mobile: { x: 0.86, line: -3 } })}>
+    <h2 class="title">Tell us what you want AI to do.</h2>
+    <p class="lead">
+      We reply within 24 hours. Next is a 45-minute call, then a proposal with the timeline, the cost,
+      and the expected return.
+    </p>
+    <a class="button" href="/contact">Contact us</a>
   </section>
 </Layout>

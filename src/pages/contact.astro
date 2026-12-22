@@ -44,8 +44,8 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
   <section
     class="page-hero"
     data-cam={cam(
-      { at: 0, waterline: true, h: 6.6, x: 0.8, eye: 0.5, dim: 0.45, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.65 } },
-      { at: 0.7, track: true, h: 6.6, x: 0.8, dim: 0.5, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.7 } },
+      { at: 0, waterline: true, h: 6.6, x: 0.8, eye: 0.3, dim: 0.62, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.65 } },
+      { at: 0.7, track: true, h: 6.6, x: 0.8, dim: 0.65, line: -1, mobile: { h: 10.5, x: 0.72, dim: 0.7 } },
     )}
   >
     <h1>What are you working on?</h1>
@@ -56,6 +56,7 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
       <p class="lead" style="margin: 0">Send us a few lines. We'll reply within 24 hours.</p>
       <input type="hidden" name="_next" value={`${SITE}/thank-you`} />
       <input type="hidden" name="_subject" value="Website inquiry" />
+      <input type="hidden" name="reference" data-reference />
       <div class="trap" aria-hidden="true">
         <label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
       </div>
@@ -102,7 +103,7 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
     </div>
   </div>
 
-  <section class="faq" data-cam={cam({ at: 'mid', y: -7.5, h: 7, x: 0.88, dim: 0.35, line: -0.1, mobile: { dim: 0.7 } })}>
+  <section class="faq" data-cam={cam({ at: 'mid', y: -7.5, h: 7, x: 0.88, dim: 0.35, line: -0.1, mobile: { dim: 0.7, line: -3 } })}>
     <h2>Common questions</h2>
     {faq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
   </section>
@@ -117,28 +118,38 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
 
   form.noValidate = true;
 
-  function check(control: Control) {
+  // The Worker uses the same pattern.
+  const EMAIL_PATTERN = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+  const messages: Record<string, string> = {
+    email: 'Enter an email address like name@company.com.',
+    challenge: 'Choose a topic.',
+    objectives: 'Tell us what you want to get done.',
+  };
+
+  function isValid(control: Control) {
+    const value = control.value.trim();
+    if (!value) return !control.required;
+    return control.id !== 'email' || EMAIL_PATTERN.test(value);
+  }
+
+  function mark(control: Control, valid: boolean) {
     const id = `${control.id}-error`;
-    let error = document.getElementById(id);
-    const valid = control.validity.valid;
+    document.getElementById(id)?.remove();
     control.setAttribute('aria-invalid', String(!valid));
-    if (valid) {
-      error?.remove();
-      control.removeAttribute('aria-describedby');
-      return true;
-    }
-    if (!error) {
-      error = document.createElement('p');
-      error.id = id;
-      error.className = 'error';
-      control.after(error);
-      control.setAttribute('aria-describedby', id);
-    }
-    const label = control.labels![0].textContent!.toLowerCase();
-    error.textContent = control.validity.typeMismatch
-      ? 'Enter an email address like name@company.com.'
-      : { challenge: 'Choose a topic.', objectives: 'Tell us what you want to get done.' }[control.id] ?? `Enter your ${label}.`;
-    return false;
+    control.removeAttribute('aria-describedby');
+    if (valid) return;
+    const error = document.createElement('p');
+    error.id = id;
+    error.className = 'error';
+    error.textContent = messages[control.id] ?? `Enter your ${control.labels![0].textContent!.toLowerCase()}.`;
+    control.after(error);
+    control.setAttribute('aria-describedby', id);
+  }
+
+  function check(control: Control) {
+    const valid = isValid(control);
+    mark(control, valid);
+    return valid;
   }
   for (const control of controls) {
     control.addEventListener('input', () => {
@@ -146,27 +157,36 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
     });
   }
 
-  /** Try our own endpoint first. If it can't send, Formspree takes the message. */
-  async function send(data: FormData): Promise<boolean> {
+  type Result = { state: 'sent' | 'wait' | 'failed' } | { state: 'fields'; fields: string[] };
+
+  /** Try our own endpoint first. Formspree takes the message only if the endpoint is down. */
+  async function send(data: FormData): Promise<Result> {
     const { endpoint, fallback } = form.dataset;
     if (endpoint) {
       try {
-        const body = JSON.stringify(Object.fromEntries(data));
         const res = await fetch(endpoint, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(12_000),
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(data)),
+          signal: AbortSignal.timeout(12_000),
         });
-        if (res.ok) return true;
+        if (res.ok) return { state: 'sent' };
+        if (res.status === 429) return { state: 'wait' };
+        if (res.status === 422) return { state: 'fields', fields: (await res.json()).fields };
       } catch {
-        // Continue to the fallback.
+        // Continue to the fallback. The reference shows if a message arrives twice.
       }
     }
     try {
       const res = await fetch(fallback!, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
-      return res.ok;
+      return { state: res.ok ? 'sent' : 'failed' };
     } catch {
-      return false;
+      return { state: 'failed' };
     }
   }
+
+  const reference = form.querySelector<HTMLInputElement>('[data-reference]')!;
+  reference.value = crypto.randomUUID().slice(0, 8);
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -177,12 +197,22 @@ const cam = (...stops: object[]) => JSON.stringify(stops);
     }
     button.disabled = true;
     status.textContent = 'Sending';
-    if (await send(new FormData(form))) {
+    const result = await send(new FormData(form));
+    if (result.state === 'sent') {
       window.location.href = '/thank-you';
       return;
     }
     button.disabled = false;
-    status.textContent = "Your message didn't send. Try again, or email info@hilbar.llc. What you wrote is still here.";
+    if (result.state === 'fields') {
+      status.textContent = '';
+      const rejected = controls.filter((control) => result.fields.includes(control.name));
+      rejected.forEach((control) => mark(control, false));
+      rejected[0]?.focus();
+    } else if (result.state === 'wait') {
+      status.textContent = 'That was several messages in a row. Wait a minute, then send again.';
+    } else {
+      status.textContent = "Your message didn't send. Try again, or email info@hilbar.llc. What you wrote is still here.";
+    }
   });
   window.addEventListener('pageshow', () => { button.disabled = false; status.textContent = ''; });
 </script>

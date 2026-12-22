@@ -18,7 +18,7 @@ vec3 waterColor(vec2 g){
   float d = max(-g.y,0.);
   vec3 c = mix(vec3(.055,.365,.425), vec3(.022,.205,.275), smoothstep(0.,1.9,d));
   c = mix(c, vec3(.012,.105,.16), smoothstep(1.2,5.2,d));
-  c = mix(c, vec3(.008,.045,.078), smoothstep(4.5,9.5,d));
+  c = mix(c, vec3(.010,.062,.102), smoothstep(4.5,10.,d));
   return c;
 }`;
 
@@ -73,6 +73,18 @@ void main(){
     c += vec3(.25,.55,.55)*smoothstep(.16,.5,shaft)*exp(-d*.42)*.75;
     c += vec3(.10,.20,.20)*exp(-d*3.2);
     c += vec3(.012,.03,.036)*(fbm(vec3(g*.7,uTime*.04))-.5);
+    if(d>9.){
+      // The sea floor: three ridges, the nearest one last.
+      for(int i=0;i<3;i++){
+        float f = float(i);
+        float gx = g.x*(1.+f*.35)+f*17.;
+        float top = 13.15+f*.55-.9*fbm(vec3(gx*.42,f*3.,1.))-.12*fbm(vec3(gx*3.1,f,2.));
+        float body = smoothstep(0.,.03,d-top);
+        float grain = fbm(vec3(gx*2.2,(d-top)*6.,f));
+        vec3 rock = mix(vec3(.045,.20,.255), vec3(.014,.085,.125), smoothstep(0.,.9,d-top))*(.62+.24*f)*(.7+.6*grain);
+        c = mix(c, rock, body);
+      }
+    }
   }
   float line = abs(g.y-w)/px;
   c = mix(c, vec3(.96,.99,.98), (1.-smoothstep(1.,3.,line))*.9);
@@ -81,18 +93,20 @@ void main(){
 }`;
 
 export const bergVertex = `${COMMON}${PROJECT}
-in vec3 aPos;
+in vec3 aPos, aNormal, aEdge;
 uniform float uTurn, uX, uMirror;
-out vec3 vLocal, vWorld;
+out vec3 vLocal, vWorld, vNormal, vEdge;
+vec3 turn(vec3 p){ float c = cos(uTurn), s = sin(uTurn); return vec3(p.x*c+p.z*s, p.y, p.z*c-p.x*s); }
 void main(){
-  float c = cos(uTurn), s = sin(uTurn);
   vLocal = aPos;
-  vWorld = vec3(aPos.x*c+aPos.z*s+uX, aPos.y*uMirror, aPos.z*c-aPos.x*s);
+  vEdge = aEdge;
+  vNormal = turn(aNormal);
+  vWorld = turn(aPos)*vec3(1,uMirror,1)+vec3(uX,0,0);
   gl_Position = project(vWorld);
 }`;
 
 export const bergFragment = `${COMMON}${GLASS}
-in vec3 vLocal, vWorld;
+in vec3 vLocal, vWorld, vNormal, vEdge;
 uniform float uMirror, uDim;
 out vec4 o;
 float caustic(vec2 p){
@@ -104,6 +118,12 @@ float caustic(vec2 p){
   }
   return v/3.;
 }
+// Nearly flat sheets of fractured ice inside the block, broken into short runs.
+float fracture(vec3 p, vec3 dir, float scale){
+  float d = abs(fract(dot(p,dir)*scale+.22*fbm(p*1.1))-.5);
+  float run = smoothstep(.52,.68,fbm(p*1.3+dir*9.));
+  return (1.-smoothstep(0.,.012*scale,d))*run;
+}
 void main(){
   vec2 g = glass();
   float w = wave(g.x);
@@ -112,37 +132,55 @@ void main(){
     // Reflection of the tip, only on the strip of open water behind the glass.
     if(!inAir || vWorld.y>0.) discard;
     float ripple = noise(vec3(g.x*3., g.y*46., uTime*.7));
-    o = vec4(.80,.87,.885, smoothstep(.3,.75,ripple)*.6*exp(vWorld.y*.7));
+    o = vec4(.72,.83,.86, smoothstep(.3,.75,ripple)*.6*exp(vWorld.y*.7));
     return;
   }
   if((vWorld.y>0.)!=inAir) discard;
 
-  vec3 n = normalize(cross(dFdx(vWorld),dFdy(vWorld)));
-  // Bump detail: wide chips, then a fine grain.
-  vec3 q = vLocal*vec3(1.5,2.1,1.5);
-  q += .6*fbm(vLocal*1.3);
-  vec2 e = vec2(.09,0);
-  vec3 grad = vec3(fbm(q+e.xyy)-fbm(q-e.xyy), fbm(q+e.yxy)-fbm(q-e.yxy), fbm(q+e.yyx)-fbm(q-e.yyx))/.18;
-  n = normalize(n-.5*(grad-n*dot(grad,n)));
-  float strata = fbm(vec3(vLocal.x*.9+vLocal.y*.5, vLocal.y*5.5, vLocal.z*.9));
+  // Round the edge between two facets by blending to the shared smooth normal.
+  vec3 flatN = normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+  vec3 smoothN = normalize(vNormal); smoothN *= sign(dot(smoothN,flatN)+1e-4);
+  float edge = min(vEdge.x,min(vEdge.y,vEdge.z));
+  float chip = fbm(vLocal*5.);
+  float bevel = 1.-smoothstep(0., inAir ? .07 : .16, edge+(chip-.5)*.09);
+  vec3 n = normalize(mix(flatN, smoothN, bevel*.85));
+
+  // Fine pits on the surface.
+  vec3 q = vLocal*vec3(7.,4.5,7.);
+  vec3 pit = vec3(noise(q),noise(q+19.),noise(q+41.))-.5;
+  vec3 q2 = vLocal*21.;
+  pit += .6*(vec3(noise(q2),noise(q2+19.),noise(q2+41.))-.5);
+  n = normalize(n+pit*(inAir ? .22 : .26));
+
+  vec3 tilted = vec3(vLocal.x*.5+vLocal.y*.35, vLocal.y*4.-vLocal.x*1.1, vLocal.z*.5);
+  float strata = fbm(tilted);
+  float veins = fracture(vLocal,vec3(.82,.5,.28),.9)+.7*fracture(vLocal,vec3(-.6,.74,.3),1.3)+.5*fracture(vLocal,vec3(.2,.96,-.2),1.1);
+  float bubbles = smoothstep(.72,.95,noise(vLocal*vec3(17.,5.,17.)))*smoothstep(.45,.7,strata);
+  float rim = pow(1.-clamp(n.z,0.,1.),2.5);
+
   vec3 c;
   if(inAir){
-    float key = clamp(dot(n,normalize(vec3(-.62,.5,.58))),0.,1.);
+    float key = clamp(dot(n,normalize(vec3(-.55,.62,.5))),0.,1.);
     float fill = clamp(dot(n,normalize(vec3(.8,.15,.4))),0.,1.);
-    c = mix(vec3(.40,.60,.68), vec3(.985,.99,.985), smoothstep(.02,.82,key));
-    c += vec3(.09,.035,.02)*pow(key,3.)+vec3(.02,.07,.09)*fill;
-    c -= .10*smoothstep(.45,.75,strata);
-    c = mix(c, vec3(.36,.68,.74), .55*exp(-vWorld.y*5.));
+    c = mix(vec3(.30,.52,.62), vec3(.90,.945,.955), smoothstep(.05,1.,key));
+    c += vec3(.075,.02,.0)*pow(key,4.)+vec3(.01,.05,.07)*fill;
+    c = mix(c, vec3(.52,.76,.83), smoothstep(.42,.66,strata)*.32);
+    c = mix(c, vec3(.44,.75,.84), rim*.5);
+    c += .10*bevel*key+.05*bubbles-.10*veins*vec3(1.,.55,.4);
+    // Wet ice at the waterline.
+    float wet = exp(-max(vWorld.y-.04*chip,0.)*7.);
+    c = mix(c, vec3(.16,.47,.55), wet*.72);
   } else {
     float d = -vWorld.y;
     float key = clamp(dot(n,normalize(vec3(-.42,.72,.55)))*.75+.25,0.,1.);
-    float rim = pow(1.-clamp(n.z,0.,1.),2.);
-    vec3 lit = mix(vec3(.02,.23,.31), vec3(.50,.84,.87), key*key);
-    lit += vec3(.10,.34,.38)*rim*.7;
-    lit *= .82+.36*strata;
+    vec3 lit = mix(vec3(.02,.21,.29), vec3(.47,.80,.84), key*key);
+    lit += vec3(.10,.36,.40)*rim*.8;
+    lit += vec3(.22,.42,.42)*bevel*key*.55;
+    lit *= .74+.52*strata;
+    lit += vec3(.32,.55,.56)*(veins*.34+bubbles*.30);
     lit += vec3(.45,.75,.72)*pow(caustic(vWorld.xz*1.5+vWorld.y*.7),2.)*exp(-d*.8)*1.1*max(n.y+.55,0.);
-    lit *= mix(vec3(1), vec3(.16,.42,.58), 1.-exp(-d*.24));
-    float fog = clamp(.16+.55*(1.-exp(-d*.17))+uDim, 0., .96);
+    lit *= mix(vec3(1), vec3(.16,.42,.58), 1.-exp(-d*.22));
+    float fog = clamp(.14+.5*(1.-exp(-d*.16))+uDim, 0., .96);
     c = mix(lit, waterColor(g), fog);
   }
   c += (hash(vec3(gl_FragCoord.xy,3.))-.5)*.018;
@@ -162,12 +200,12 @@ void main(){
 
 export const lineFragment = `${COMMON}
 in float vAt;
-uniform float uReach, uSoft;
+uniform float uReach, uSoft, uAlpha;
 out vec4 o;
 void main(){
   float a = 1.-smoothstep(uReach-uSoft,uReach,vAt);
   if(a<.01) discard;
-  o = vec4(vec3(.976,.435,.447)+.22*smoothstep(uReach-uSoft*3.,uReach,vAt)*step(.02,uSoft), a);
+  o = vec4(vec3(.976,.435,.447)+.22*smoothstep(uReach-uSoft*3.,uReach,vAt)*step(.02,uSoft), a*uAlpha);
 }`;
 
 export const snowVertex = `${COMMON}${PROJECT}

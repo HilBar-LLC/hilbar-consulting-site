@@ -13,6 +13,9 @@ const current = (href: string) => (href === path ? 'page' : undefined);
       {NAV.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
     </ul>
   </nav>
+  <button class="motion" type="button" data-motion aria-pressed="false" aria-label="Pause motion" title="Pause motion" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="play" d="M8 5l11 7-11 7z" /></svg>
+  </button>
   <a class="button" href="/contact" aria-current={current('/contact')}>Contact us</a>
   <button class="plain menu-open" type="button" aria-haspopup="dialog" data-menu-open>Menu</button>
 </header>
