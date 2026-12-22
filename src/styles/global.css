@@ -255,6 +255,7 @@ a:hover { text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
 .figure-number {
   font-size: clamp(9rem, min(25vw, 42svh), 29rem); font-weight: var(--heavy); font-stretch: var(--mark); line-height: 0.74; letter-spacing: -0.045em;
 }
+.figure-number.loose { letter-spacing: 0; }
 .result h2 { font-size: var(--h2-size); font-stretch: var(--depth-3); letter-spacing: -0.015em; }
 .bars { display: grid; gap: 1rem; margin-top: 3rem; }
 .bar { display: grid; grid-template-columns: 6rem 1fr; align-items: center; font-weight: var(--strong); }
@@ -274,6 +275,8 @@ a:hover { text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
   content: counter(step); content: counter(step) / ''; counter-increment: step; display: block; margin-bottom: 1rem; color: var(--coral);
   font-size: 3.5rem; font-weight: var(--bold); font-stretch: var(--mark); line-height: 1;
 }
+.steps.facts li::before { content: none; }
+.steps + .lead { margin-top: 2.5rem; }
 .steps h3 { font-size: var(--h3-size); font-stretch: var(--depth-2); line-height: 1.1; letter-spacing: -0.01em; }
 .steps p { margin-top: 0.75rem; color: var(--mist); }
 .steps strong { color: var(--foam); font-weight: var(--strong); white-space: nowrap; }
